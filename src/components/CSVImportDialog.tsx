@@ -15,7 +15,7 @@ interface CSVImportDialogProps {
   children?: React.ReactNode;
 }
 
-export function CSVImportDialog({ title, expectedHeaders, onImport, children }: CSVImportDialogProps) {
+export function CSVImportDialog({ title, expectedHeaders, exampleRow, templateName = "template", onImport, children }: CSVImportDialogProps) {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string[][] | null>(null);
   const [fileName, setFileName] = useState("");
