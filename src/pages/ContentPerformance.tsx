@@ -9,12 +9,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
+import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import type { ContentMetric } from "@/data/mockData";
 
 type SortKey = "views" | "engagementRate" | "posts";
 
+const metricFields: FieldConfig[] = [
+  { key: "creatorName", label: "Creator", type: "text" },
+  { key: "platform", label: "Platform", type: "select", options: ["YouTube", "TikTok", "Instagram"] },
+  { key: "views", label: "Views", type: "number" },
+  { key: "engagementRate", label: "Engagement Rate (%)", type: "number" },
+  { key: "posts", label: "Posts", type: "number" },
+  { key: "month", label: "Month", type: "text" },
+];
+
 export default function ContentPerformance() {
-  const { contentMetrics, addContentMetrics } = useData();
+  const { contentMetrics, addContentMetrics, updateContentMetric, deleteContentMetric } = useData();
   const [sortKey, setSortKey] = useState<SortKey>("views");
   const [sortAsc, setSortAsc] = useState(false);
   const [search, setSearch] = useState("");
@@ -46,40 +56,19 @@ export default function ContentPerformance() {
   };
 
   const handleExport = () => {
-    exportToCSV(
-      "content-performance",
-      ["Creator", "Platform", "Views", "Engagement Rate (%)", "Posts"],
-      sorted.map((m) => [m.creatorName, m.platform, m.views, m.engagementRate, m.posts])
-    );
+    exportToCSV("content-performance", ["Creator", "Platform", "Views", "Engagement Rate (%)", "Posts"], sorted.map((m) => [m.creatorName, m.platform, m.views, m.engagementRate, m.posts]));
   };
 
   const handleImport = (rows: string[][]) => {
     const errors: string[] = [];
     const items: ContentMetric[] = [];
-
     rows.slice(1).forEach((row, idx) => {
       const [creatorName, platform, views, engagementRate, posts, month] = row;
-      if (!creatorName || !platform) {
-        errors.push(`Row ${idx + 2}: Missing creator or platform`);
-        return;
-      }
+      if (!creatorName || !platform) { errors.push(`Row ${idx + 2}: Missing creator or platform`); return; }
       const validPlatforms = ["YouTube", "TikTok", "Instagram"];
-      if (!validPlatforms.includes(platform)) {
-        errors.push(`Row ${idx + 2}: Invalid platform "${platform}"`);
-        return;
-      }
-
-      items.push({
-        id: `imported-${Date.now()}-${idx}`,
-        creatorName,
-        platform: platform as ContentMetric["platform"],
-        views: parseInt(views) || 0,
-        engagementRate: parseFloat(engagementRate) || 0,
-        posts: parseInt(posts) || 0,
-        month: month || "Feb 2026",
-      });
+      if (!validPlatforms.includes(platform)) { errors.push(`Row ${idx + 2}: Invalid platform "${platform}"`); return; }
+      items.push({ id: `imported-${Date.now()}-${idx}`, creatorName, platform: platform as ContentMetric["platform"], views: parseInt(views) || 0, engagementRate: parseFloat(engagementRate) || 0, posts: parseInt(posts) || 0, month: month || "Feb 2026" });
     });
-
     if (items.length > 0) addContentMetrics(items);
     return { success: items.length, errors };
   };
@@ -89,17 +78,8 @@ export default function ContentPerformance() {
       <CardHeader>
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-base mr-auto">Content Performance — Feb 2026</CardTitle>
-          <CSVImportDialog
-            title="Import Content Metrics"
-            expectedHeaders={["Creator", "Platform", "Views", "Engagement Rate", "Posts", "Month"]}
-            exampleRow={["Alex Rivera", "YouTube", "2450000", "4.8", "12", "Feb 2026"]}
-            templateName="content-performance"
-            onImport={handleImport}
-          />
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
-          </Button>
+          <CSVImportDialog title="Import Content Metrics" expectedHeaders={["Creator", "Platform", "Views", "Engagement Rate", "Posts", "Month"]} exampleRow={["Alex Rivera", "YouTube", "2450000", "4.8", "12", "Feb 2026"]} templateName="content-performance" onImport={handleImport} />
+          <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
         </div>
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <div className="relative flex-1 min-w-[200px]">
@@ -138,23 +118,23 @@ export default function ContentPerformance() {
                   Posts <ArrowUpDown className="ml-1 h-3 w-3" />
                 </Button>
               </TableHead>
+              <TableHead className="w-[80px]" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {sorted.length === 0 && (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground italic py-8">No results found</TableCell>
-              </TableRow>
+              <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground italic py-8">No results found</TableCell></TableRow>
             )}
             {sorted.map((m) => (
               <TableRow key={m.id}>
                 <TableCell className="font-medium text-card-foreground">{m.creatorName}</TableCell>
                 <TableCell><Badge variant="secondary" className={platformColor[m.platform]}>{m.platform}</Badge></TableCell>
-                <TableCell className="text-card-foreground">
-                  {m.views >= 1_000_000 ? `${(m.views / 1_000_000).toFixed(1)}M` : `${(m.views / 1_000).toFixed(0)}K`}
-                </TableCell>
+                <TableCell className="text-card-foreground">{m.views >= 1_000_000 ? `${(m.views / 1_000_000).toFixed(1)}M` : `${(m.views / 1_000).toFixed(0)}K`}</TableCell>
                 <TableCell className="text-card-foreground">{m.engagementRate}%</TableCell>
                 <TableCell className="text-card-foreground">{m.posts}</TableCell>
+                <TableCell>
+                  <EditDeleteActions item={m} fields={metricFields} entityName="Content Metric" onUpdate={updateContentMetric} onDelete={deleteContentMetric} />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

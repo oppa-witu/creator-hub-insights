@@ -11,6 +11,7 @@ import { format } from "date-fns";
 import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
+import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import type { BrandDeal } from "@/data/mockData";
 
 const stages = ["Prospecting", "Pitched", "Negotiating", "Closed"] as const;
@@ -21,7 +22,6 @@ const stageStyle: Record<string, string> = {
   Negotiating: "border-warning/30",
   Closed: "border-success/30",
 };
-
 const stageBadge: Record<string, string> = {
   Prospecting: "bg-muted text-muted-foreground",
   Pitched: "bg-accent text-accent-foreground",
@@ -29,8 +29,16 @@ const stageBadge: Record<string, string> = {
   Closed: "bg-success/10 text-success",
 };
 
+const dealFields: FieldConfig[] = [
+  { key: "brand", label: "Brand", type: "text" },
+  { key: "creatorName", label: "Creator", type: "text" },
+  { key: "value", label: "Value ($)", type: "number" },
+  { key: "stage", label: "Stage", type: "select", options: ["Prospecting", "Pitched", "Negotiating", "Closed"] },
+  { key: "date", label: "Date", type: "text" },
+];
+
 export default function BrandDeals() {
-  const { brandDeals, addBrandDeals } = useData();
+  const { brandDeals, addBrandDeals, updateBrandDeal, deleteBrandDeal } = useData();
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
@@ -52,36 +60,19 @@ export default function BrandDeals() {
   }, [brandDeals, search, stageFilter, creatorFilter, dateFrom, dateTo]);
 
   const handleExport = () => {
-    exportToCSV(
-      "brand-deals",
-      ["Brand", "Creator", "Value", "Stage", "Date"],
-      filtered.map((d) => [d.brand, d.creatorName, d.value, d.stage, d.date])
-    );
+    exportToCSV("brand-deals", ["Brand", "Creator", "Value", "Stage", "Date"], filtered.map((d) => [d.brand, d.creatorName, d.value, d.stage, d.date]));
   };
 
   const handleImport = (rows: string[][]) => {
     const errors: string[] = [];
     const items: BrandDeal[] = [];
-
     rows.slice(1).forEach((row, idx) => {
       const [brand, creatorName, value, stage, date] = row;
-      if (!brand || !creatorName) {
-        errors.push(`Row ${idx + 2}: Missing brand or creator`);
-        return;
-      }
+      if (!brand || !creatorName) { errors.push(`Row ${idx + 2}: Missing brand or creator`); return; }
       const validStages = ["Prospecting", "Pitched", "Negotiating", "Closed"];
       const parsedStage = validStages.includes(stage) ? (stage as BrandDeal["stage"]) : "Prospecting";
-
-      items.push({
-        id: `imported-${Date.now()}-${idx}`,
-        brand,
-        creatorName,
-        value: parseFloat(value) || 0,
-        stage: parsedStage,
-        date: date || new Date().toISOString().split("T")[0],
-      });
+      items.push({ id: `imported-${Date.now()}-${idx}`, brand, creatorName, value: parseFloat(value) || 0, stage: parsedStage, date: date || new Date().toISOString().split("T")[0] });
     });
-
     if (items.length > 0) addBrandDeals(items);
     return { success: items.length, errors };
   };
@@ -134,17 +125,8 @@ export default function BrandDeals() {
             <X className="h-4 w-4" />
           </Button>
         )}
-        <CSVImportDialog
-          title="Import Brand Deals"
-          expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]}
-          exampleRow={["Nike", "Alex Rivera", "25000", "Closed", "2026-02-15"]}
-          templateName="brand-deals"
-          onImport={handleImport}
-        />
-        <Button variant="outline" size="sm" onClick={handleExport}>
-          <Download className="h-4 w-4 mr-2" />
-          Export CSV
-        </Button>
+        <CSVImportDialog title="Import Brand Deals" expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]} exampleRow={["Nike", "Alex Rivera", "25000", "Closed", "2026-02-15"]} templateName="brand-deals" onImport={handleImport} />
+        <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stages.map((stage) => {
@@ -164,7 +146,10 @@ export default function BrandDeals() {
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-medium text-sm text-card-foreground">{deal.brand}</span>
-                      <Badge variant="secondary" className={stageBadge[stage]}>{stage}</Badge>
+                      <div className="flex items-center gap-1">
+                        <Badge variant="secondary" className={stageBadge[stage]}>{stage}</Badge>
+                        <EditDeleteActions item={deal} fields={dealFields} entityName="Brand Deal" onUpdate={updateBrandDeal} onDelete={deleteBrandDeal} />
+                      </div>
                     </div>
                     <p className="text-xs text-muted-foreground">{deal.creatorName}</p>
                     <p className="text-lg font-bold text-card-foreground">${deal.value.toLocaleString()}</p>
