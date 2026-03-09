@@ -25,7 +25,7 @@ const metricFields: FieldConfig[] = [
 ];
 
 export default function ContentPerformance() {
-  const { contentMetrics, addContentMetrics, updateContentMetric, deleteContentMetric } = useData();
+  const { contentMetrics, addContentMetrics, addContentMetric, updateContentMetric, deleteContentMetric } = useData();
   const [sortKey, setSortKey] = useState<SortKey>("views");
   const [sortAsc, setSortAsc] = useState(false);
   const [search, setSearch] = useState("");
