@@ -79,6 +79,14 @@ export default function ContentPerformance() {
       <CardHeader>
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-base mr-auto">Content Performance — Feb 2026</CardTitle>
+          <AddRecordDialog
+            fields={metricFields}
+            entityName="Content Metric"
+            onCreate={async (data) => {
+              await addContentMetric(data as Omit<ContentMetric, "id">);
+            }}
+            defaultValues={{ month: "Feb 2026" }}
+          />
           <CSVImportDialog title="Import Content Metrics" expectedHeaders={["Creator", "Platform", "Views", "Engagement Rate", "Posts", "Month"]} exampleRow={["Alex Rivera", "YouTube", "2450000", "4.8", "12", "Feb 2026"]} templateName="content-performance" onImport={handleImport} />
           <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
         </div>

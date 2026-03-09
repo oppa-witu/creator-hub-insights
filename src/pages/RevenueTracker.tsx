@@ -103,6 +103,17 @@ export default function RevenueTracker() {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <CardTitle className="text-base">Revenue by Creator</CardTitle>
             <div className="flex gap-2">
+              <AddRecordDialog
+                fields={revenueFields}
+                entityName="Revenue Entry"
+                onCreate={async (data) => {
+                  const bd = Number(data.brandDeal) || 0;
+                  const pa = Number(data.platformAds) || 0;
+                  const ot = Number(data.other) || 0;
+                  await addRevenueEntry({ ...data, creatorId: `manual-${Date.now()}`, total: bd + pa + ot } as Omit<RevenueEntry, "id">);
+                }}
+                defaultValues={{ month: "Feb 2026" }}
+              />
               <CSVImportDialog title="Import Revenue" expectedHeaders={["Creator", "Month", "Brand Deals", "Platform Ads", "Other"]} exampleRow={["Alex Rivera", "Jan 2026", "8000", "7500", "3000"]} templateName="revenue" onImport={handleImport} />
               <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
             </div>
