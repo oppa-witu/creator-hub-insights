@@ -108,6 +108,8 @@ export default function RevenueTracker() {
               <CSVImportDialog
                 title="Import Revenue"
                 expectedHeaders={["Creator", "Month", "Brand Deals", "Platform Ads", "Other"]}
+                exampleRow={["Alex Rivera", "Jan 2026", "8000", "7500", "3000"]}
+                templateName="revenue"
                 onImport={handleImport}
               />
               <Button variant="outline" size="sm" onClick={handleExport}>

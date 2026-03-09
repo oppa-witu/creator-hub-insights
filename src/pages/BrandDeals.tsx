@@ -137,6 +137,8 @@ export default function BrandDeals() {
         <CSVImportDialog
           title="Import Brand Deals"
           expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]}
+          exampleRow={["Nike", "Alex Rivera", "25000", "Closed", "2026-02-15"]}
+          templateName="brand-deals"
           onImport={handleImport}
         />
         <Button variant="outline" size="sm" onClick={handleExport}>

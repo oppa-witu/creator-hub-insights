@@ -73,8 +73,16 @@ export function CSVImportDialog({ title, expectedHeaders, exampleRow, templateNa
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            Upload a CSV file with the following columns: {expectedHeaders.join(", ")}
+          <DialogDescription className="space-y-2">
+            <p>Upload a CSV file with the following columns: {expectedHeaders.join(", ")}</p>
+            <Button
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-primary"
+              onClick={() => downloadTemplate(templateName, expectedHeaders, exampleRow)}
+            >
+              Download CSV template
+            </Button>
           </DialogDescription>
         </DialogHeader>
 

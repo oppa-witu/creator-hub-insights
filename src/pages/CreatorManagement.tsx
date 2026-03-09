@@ -93,6 +93,8 @@ export default function CreatorManagement() {
             <CSVImportDialog
               title="Import Creators"
               expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]}
+              exampleRow={["Alex Rivera", "YouTube", "1250000", "Macro", "Active", "18500"]}
+              templateName="creators"
               onImport={handleImport}
             />
             <Button variant="outline" size="sm" onClick={handleExport}>
