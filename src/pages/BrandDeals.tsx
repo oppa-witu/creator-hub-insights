@@ -31,6 +31,8 @@ export default function BrandDeals() {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState<Date | undefined>();
+  const [dateTo, setDateTo] = useState<Date | undefined>();
 
   const uniqueCreators = useMemo(() => [...new Set(brandDeals.map((d) => d.creatorName))].sort(), []);
 
@@ -40,9 +42,11 @@ export default function BrandDeals() {
       if (q && !d.brand.toLowerCase().includes(q) && !d.creatorName.toLowerCase().includes(q)) return false;
       if (stageFilter !== "all" && d.stage !== stageFilter) return false;
       if (creatorFilter !== "all" && d.creatorName !== creatorFilter) return false;
+      if (dateFrom && new Date(d.date) < dateFrom) return false;
+      if (dateTo && new Date(d.date) > dateTo) return false;
       return true;
     });
-  }, [search, stageFilter, creatorFilter]);
+  }, [search, stageFilter, creatorFilter, dateFrom, dateTo]);
 
   const handleExport = () => {
     exportToCSV(
