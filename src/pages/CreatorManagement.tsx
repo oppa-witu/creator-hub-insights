@@ -155,14 +155,62 @@ export default function CreatorManagement() {
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar className="h-8 w-8"><AvatarFallback className="bg-primary/10 text-primary text-xs">{c.avatar}</AvatarFallback></Avatar>
-                      <span className="font-medium text-card-foreground">{c.name}</span>
+                      <InlineEditCell
+                        value={c.name}
+                        type="text"
+                        className="font-medium text-card-foreground"
+                        onSave={async (v) => {
+                          const name = String(v);
+                          const avatar = name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase();
+                          await updateCreator(c.id, { name, avatar });
+                        }}
+                      />
                     </div>
                   </TableCell>
-                  <TableCell><Badge variant="secondary" className={platformColor[c.platform]}>{c.platform}</Badge></TableCell>
-                  <TableCell className="text-right text-card-foreground">{c.followers >= 1_000_000 ? `${(c.followers / 1_000_000).toFixed(1)}M` : `${(c.followers / 1_000).toFixed(1)}K`}</TableCell>
-                  <TableCell><span className="text-sm text-muted-foreground">{c.tier}</span></TableCell>
-                  <TableCell><Badge variant="secondary" className={statusColor[c.contractStatus]}>{c.contractStatus}</Badge></TableCell>
-                  <TableCell className="text-right font-medium text-card-foreground">${c.monthlyRevenue.toLocaleString()}</TableCell>
+                  <TableCell>
+                    <InlineEditCell
+                      value={c.platform}
+                      type="select"
+                      options={["YouTube", "TikTok", "Instagram"]}
+                      displayValue={c.platform}
+                      onSave={async (v) => await updateCreator(c.id, { platform: String(v) as Creator["platform"] })}
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <InlineEditCell
+                      value={c.followers}
+                      type="number"
+                      displayValue={c.followers >= 1_000_000 ? `${(c.followers / 1_000_000).toFixed(1)}M` : `${(c.followers / 1_000).toFixed(1)}K`}
+                      className="text-card-foreground"
+                      onSave={async (v) => await updateCreator(c.id, { followers: Number(v) })}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <InlineEditCell
+                      value={c.tier}
+                      type="select"
+                      options={["Nano", "Micro", "Macro", "Mega"]}
+                      className="text-sm text-muted-foreground"
+                      onSave={async (v) => await updateCreator(c.id, { tier: String(v) as Creator["tier"] })}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <InlineEditCell
+                      value={c.contractStatus}
+                      type="select"
+                      options={["Active", "Expired", "Pending"]}
+                      onSave={async (v) => await updateCreator(c.id, { contractStatus: String(v) as Creator["contractStatus"] })}
+                    />
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <InlineEditCell
+                      value={c.monthlyRevenue}
+                      type="number"
+                      displayValue={`$${c.monthlyRevenue.toLocaleString()}`}
+                      className="font-medium text-card-foreground"
+                      onSave={async (v) => await updateCreator(c.id, { monthlyRevenue: Number(v) })}
+                    />
+                  </TableCell>
                   <TableCell>
                     <EditDeleteActions item={c} fields={creatorFields} entityName="Creator" onUpdate={updateCreator} onDelete={deleteCreator} />
                   </TableCell>

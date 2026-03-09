@@ -159,11 +159,49 @@ export default function RevenueTracker() {
               ) : (
                 filtered.map((r) => (
                   <TableRow key={r.id}>
-                    <TableCell className="font-medium text-card-foreground">{r.creatorName}</TableCell>
-                    <TableCell className="text-muted-foreground">{r.month}</TableCell>
-                    <TableCell className="text-right text-card-foreground">${r.brandDeal.toLocaleString()}</TableCell>
-                    <TableCell className="text-right text-card-foreground">${r.platformAds.toLocaleString()}</TableCell>
-                    <TableCell className="text-right text-card-foreground">${r.other.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <InlineEditCell
+                        value={r.creatorName}
+                        type="text"
+                        className="font-medium text-card-foreground"
+                        onSave={async (v) => await handleUpdate(r.id, { creatorName: String(v) })}
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <InlineEditCell
+                        value={r.month}
+                        type="text"
+                        className="text-muted-foreground"
+                        onSave={async (v) => await handleUpdate(r.id, { month: String(v) })}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <InlineEditCell
+                        value={r.brandDeal}
+                        type="number"
+                        displayValue={`$${r.brandDeal.toLocaleString()}`}
+                        className="text-card-foreground"
+                        onSave={async (v) => await handleUpdate(r.id, { brandDeal: Number(v) })}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <InlineEditCell
+                        value={r.platformAds}
+                        type="number"
+                        displayValue={`$${r.platformAds.toLocaleString()}`}
+                        className="text-card-foreground"
+                        onSave={async (v) => await handleUpdate(r.id, { platformAds: Number(v) })}
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <InlineEditCell
+                        value={r.other}
+                        type="number"
+                        displayValue={`$${r.other.toLocaleString()}`}
+                        className="text-card-foreground"
+                        onSave={async (v) => await handleUpdate(r.id, { other: Number(v) })}
+                      />
+                    </TableCell>
                     <TableCell className="text-right font-semibold text-card-foreground">${r.total.toLocaleString()}</TableCell>
                     <TableCell>
                       <EditDeleteActions item={r} fields={revenueFields} entityName="Revenue Entry" onUpdate={handleUpdate} onDelete={deleteRevenue} />
