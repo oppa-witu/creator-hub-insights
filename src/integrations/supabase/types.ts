@@ -14,7 +14,141 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      brand_deals: {
+        Row: {
+          brand: string
+          created_at: string
+          creator_name: string
+          date: string
+          id: string
+          stage: string
+          value: number
+        }
+        Insert: {
+          brand: string
+          created_at?: string
+          creator_name: string
+          date: string
+          id?: string
+          stage: string
+          value?: number
+        }
+        Update: {
+          brand?: string
+          created_at?: string
+          creator_name?: string
+          date?: string
+          id?: string
+          stage?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      content_metrics: {
+        Row: {
+          created_at: string
+          creator_name: string
+          engagement_rate: number
+          id: string
+          month: string
+          platform: string
+          posts: number
+          views: number
+        }
+        Insert: {
+          created_at?: string
+          creator_name: string
+          engagement_rate?: number
+          id?: string
+          month: string
+          platform: string
+          posts?: number
+          views?: number
+        }
+        Update: {
+          created_at?: string
+          creator_name?: string
+          engagement_rate?: number
+          id?: string
+          month?: string
+          platform?: string
+          posts?: number
+          views?: number
+        }
+        Relationships: []
+      }
+      creators: {
+        Row: {
+          avatar: string
+          contract_status: string
+          created_at: string
+          followers: number
+          id: string
+          monthly_revenue: number
+          name: string
+          platform: string
+          tier: string
+        }
+        Insert: {
+          avatar?: string
+          contract_status: string
+          created_at?: string
+          followers?: number
+          id?: string
+          monthly_revenue?: number
+          name: string
+          platform: string
+          tier: string
+        }
+        Update: {
+          avatar?: string
+          contract_status?: string
+          created_at?: string
+          followers?: number
+          id?: string
+          monthly_revenue?: number
+          name?: string
+          platform?: string
+          tier?: string
+        }
+        Relationships: []
+      }
+      revenue_entries: {
+        Row: {
+          brand_deal: number
+          created_at: string
+          creator_id: string
+          creator_name: string
+          id: string
+          month: string
+          other: number
+          platform_ads: number
+          total: number
+        }
+        Insert: {
+          brand_deal?: number
+          created_at?: string
+          creator_id: string
+          creator_name: string
+          id?: string
+          month: string
+          other?: number
+          platform_ads?: number
+          total?: number
+        }
+        Update: {
+          brand_deal?: number
+          created_at?: string
+          creator_id?: string
+          creator_name?: string
+          id?: string
+          month?: string
+          other?: number
+          platform_ads?: number
+          total?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
