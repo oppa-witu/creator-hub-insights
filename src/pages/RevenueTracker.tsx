@@ -1,17 +1,40 @@
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Search } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { revenueData } from "@/data/mockData";
 
-const chartData = revenueData.reduce<Record<string, { month: string; brandDeal: number; platformAds: number; other: number }>>((acc, r) => {
-  if (!acc[r.month]) acc[r.month] = { month: r.month, brandDeal: 0, platformAds: 0, other: 0 };
-  acc[r.month].brandDeal += r.brandDeal;
-  acc[r.month].platformAds += r.platformAds;
-  acc[r.month].other += r.other;
-  return acc;
-}, {});
+const months = [...new Set(revenueData.map((r) => r.month))];
+const creatorNames = [...new Set(revenueData.map((r) => r.creatorName))];
 
 export default function RevenueTracker() {
+  const [search, setSearch] = useState("");
+  const [monthFilter, setMonthFilter] = useState("all");
+  const [creatorFilter, setCreatorFilter] = useState("all");
+
+  const filtered = useMemo(() => {
+    return revenueData.filter((r) => {
+      const matchesSearch = r.creatorName.toLowerCase().includes(search.toLowerCase());
+      const matchesMonth = monthFilter === "all" || r.month === monthFilter;
+      const matchesCreator = creatorFilter === "all" || r.creatorName === creatorFilter;
+      return matchesSearch && matchesMonth && matchesCreator;
+    });
+  }, [search, monthFilter, creatorFilter]);
+
+  const chartData = useMemo(() => {
+    const grouped = filtered.reduce<Record<string, { month: string; brandDeal: number; platformAds: number; other: number }>>((acc, r) => {
+      if (!acc[r.month]) acc[r.month] = { month: r.month, brandDeal: 0, platformAds: 0, other: 0 };
+      acc[r.month].brandDeal += r.brandDeal;
+      acc[r.month].platformAds += r.platformAds;
+      acc[r.month].other += r.other;
+      return acc;
+    }, {});
+    return Object.values(grouped);
+  }, [filtered]);
+
   return (
     <div className="space-y-6">
       <Card>
@@ -21,7 +44,7 @@ export default function RevenueTracker() {
         <CardContent>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={Object.values(chartData)}>
+              <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                 <XAxis dataKey="month" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
                 <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickFormatter={(v) => `$${v / 1000}k`} />
@@ -47,6 +70,39 @@ export default function RevenueTracker() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Revenue by Creator</CardTitle>
+          <div className="flex flex-col sm:flex-row gap-3 pt-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search creators..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="pl-9"
+              />
+            </div>
+            <Select value={creatorFilter} onValueChange={setCreatorFilter}>
+              <SelectTrigger className="w-full sm:w-[160px]">
+                <SelectValue placeholder="Creator" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Creators</SelectItem>
+                {creatorNames.map((name) => (
+                  <SelectItem key={name} value={name}>{name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={monthFilter} onValueChange={setMonthFilter}>
+              <SelectTrigger className="w-full sm:w-[140px]">
+                <SelectValue placeholder="Month" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Months</SelectItem>
+                {months.map((m) => (
+                  <SelectItem key={m} value={m}>{m}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
         </CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
@@ -61,16 +117,24 @@ export default function RevenueTracker() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {revenueData.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="font-medium text-card-foreground">{r.creatorName}</TableCell>
-                  <TableCell className="text-muted-foreground">{r.month}</TableCell>
-                  <TableCell className="text-right text-card-foreground">${r.brandDeal.toLocaleString()}</TableCell>
-                  <TableCell className="text-right text-card-foreground">${r.platformAds.toLocaleString()}</TableCell>
-                  <TableCell className="text-right text-card-foreground">${r.other.toLocaleString()}</TableCell>
-                  <TableCell className="text-right font-semibold text-card-foreground">${r.total.toLocaleString()}</TableCell>
+              {filtered.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                    No revenue data found
+                  </TableCell>
                 </TableRow>
-              ))}
+              ) : (
+                filtered.map((r) => (
+                  <TableRow key={r.id}>
+                    <TableCell className="font-medium text-card-foreground">{r.creatorName}</TableCell>
+                    <TableCell className="text-muted-foreground">{r.month}</TableCell>
+                    <TableCell className="text-right text-card-foreground">${r.brandDeal.toLocaleString()}</TableCell>
+                    <TableCell className="text-right text-card-foreground">${r.platformAds.toLocaleString()}</TableCell>
+                    <TableCell className="text-right text-card-foreground">${r.other.toLocaleString()}</TableCell>
+                    <TableCell className="text-right font-semibold text-card-foreground">${r.total.toLocaleString()}</TableCell>
+                  </TableRow>
+                ))
+              )}
             </TableBody>
           </Table>
         </CardContent>
