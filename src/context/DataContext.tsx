@@ -12,6 +12,10 @@ interface DataContextType {
   addRevenue: (items: RevenueEntry[]) => Promise<void>;
   addBrandDeals: (items: BrandDeal[]) => Promise<void>;
   addContentMetrics: (items: ContentMetric[]) => Promise<void>;
+  addCreator: (item: Omit<Creator, "id">) => Promise<void>;
+  addRevenueEntry: (item: Omit<RevenueEntry, "id">) => Promise<void>;
+  addBrandDeal: (item: Omit<BrandDeal, "id">) => Promise<void>;
+  addContentMetric: (item: Omit<ContentMetric, "id">) => Promise<void>;
   updateCreator: (id: string, updates: Partial<Creator>) => Promise<void>;
   deleteCreator: (id: string) => Promise<void>;
   updateRevenue: (id: string, updates: Partial<RevenueEntry>) => Promise<void>;
