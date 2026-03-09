@@ -39,7 +39,7 @@ const dealFields: FieldConfig[] = [
 ];
 
 export default function BrandDeals() {
-  const { brandDeals, addBrandDeals, updateBrandDeal, deleteBrandDeal } = useData();
+  const { brandDeals, addBrandDeals, addBrandDeal, updateBrandDeal, deleteBrandDeal } = useData();
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
