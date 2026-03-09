@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { downloadTemplate } from "@/lib/downloadTemplate";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Upload, FileSpreadsheet, AlertCircle, CheckCircle2 } from "lucide-react";
@@ -8,11 +9,13 @@ import { toast } from "sonner";
 interface CSVImportDialogProps {
   title: string;
   expectedHeaders: string[];
+  exampleRow?: (string | number)[];
+  templateName?: string;
   onImport: (rows: string[][]) => { success: number; errors: string[] };
   children?: React.ReactNode;
 }
 
-export function CSVImportDialog({ title, expectedHeaders, onImport, children }: CSVImportDialogProps) {
+export function CSVImportDialog({ title, expectedHeaders, exampleRow, templateName = "template", onImport, children }: CSVImportDialogProps) {
   const [open, setOpen] = useState(false);
   const [preview, setPreview] = useState<string[][] | null>(null);
   const [fileName, setFileName] = useState("");
@@ -70,8 +73,16 @@ export function CSVImportDialog({ title, expectedHeaders, onImport, children }: 
       <DialogContent className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>
-            Upload a CSV file with the following columns: {expectedHeaders.join(", ")}
+          <DialogDescription className="space-y-2">
+            <p>Upload a CSV file with the following columns: {expectedHeaders.join(", ")}</p>
+            <Button
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-primary"
+              onClick={() => downloadTemplate(templateName, expectedHeaders, exampleRow)}
+            >
+              Download CSV template
+            </Button>
           </DialogDescription>
         </DialogHeader>
 

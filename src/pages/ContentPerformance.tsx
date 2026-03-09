@@ -92,6 +92,8 @@ export default function ContentPerformance() {
           <CSVImportDialog
             title="Import Content Metrics"
             expectedHeaders={["Creator", "Platform", "Views", "Engagement Rate", "Posts", "Month"]}
+            exampleRow={["Alex Rivera", "YouTube", "2450000", "4.8", "12", "Feb 2026"]}
+            templateName="content-performance"
             onImport={handleImport}
           />
           <Button variant="outline" size="sm" onClick={handleExport}>
