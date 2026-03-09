@@ -9,10 +9,19 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
+import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import type { RevenueEntry } from "@/data/mockData";
 
+const revenueFields: FieldConfig[] = [
+  { key: "creatorName", label: "Creator", type: "text" },
+  { key: "month", label: "Month", type: "text" },
+  { key: "brandDeal", label: "Brand Deals", type: "number" },
+  { key: "platformAds", label: "Platform Ads", type: "number" },
+  { key: "other", label: "Other", type: "number" },
+];
+
 export default function RevenueTracker() {
-  const { revenueData, addRevenue } = useData();
+  const { revenueData, addRevenue, updateRevenue, deleteRevenue } = useData();
   const [search, setSearch] = useState("");
   const [monthFilter, setMonthFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
@@ -41,41 +50,29 @@ export default function RevenueTracker() {
   }, [filtered]);
 
   const handleExport = () => {
-    exportToCSV(
-      "revenue",
-      ["Creator", "Month", "Brand Deals", "Platform Ads", "Other", "Total"],
-      filtered.map((r) => [r.creatorName, r.month, r.brandDeal, r.platformAds, r.other, r.total])
-    );
+    exportToCSV("revenue", ["Creator", "Month", "Brand Deals", "Platform Ads", "Other", "Total"], filtered.map((r) => [r.creatorName, r.month, r.brandDeal, r.platformAds, r.other, r.total]));
   };
 
   const handleImport = (rows: string[][]) => {
     const errors: string[] = [];
     const items: RevenueEntry[] = [];
-
     rows.slice(1).forEach((row, idx) => {
       const [creatorName, month, brandDeal, platformAds, other] = row;
-      if (!creatorName || !month) {
-        errors.push(`Row ${idx + 2}: Missing creator or month`);
-        return;
-      }
+      if (!creatorName || !month) { errors.push(`Row ${idx + 2}: Missing creator or month`); return; }
       const bd = parseFloat(brandDeal) || 0;
       const pa = parseFloat(platformAds) || 0;
       const ot = parseFloat(other) || 0;
-
-      items.push({
-        id: `imported-${Date.now()}-${idx}`,
-        creatorId: `imported-creator-${idx}`,
-        creatorName,
-        month,
-        brandDeal: bd,
-        platformAds: pa,
-        other: ot,
-        total: bd + pa + ot,
-      });
+      items.push({ id: `imported-${Date.now()}-${idx}`, creatorId: `imported-creator-${idx}`, creatorName, month, brandDeal: bd, platformAds: pa, other: ot, total: bd + pa + ot });
     });
-
     if (items.length > 0) addRevenue(items);
     return { success: items.length, errors };
+  };
+
+  const handleUpdate = async (id: string, updates: Partial<RevenueEntry>) => {
+    const bd = updates.brandDeal ?? revenueData.find((r) => r.id === id)?.brandDeal ?? 0;
+    const pa = updates.platformAds ?? revenueData.find((r) => r.id === id)?.platformAds ?? 0;
+    const ot = updates.other ?? revenueData.find((r) => r.id === id)?.other ?? 0;
+    await updateRevenue(id, { ...updates, total: Number(bd) + Number(pa) + Number(ot) });
   };
 
   return (
@@ -105,17 +102,8 @@ export default function RevenueTracker() {
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <CardTitle className="text-base">Revenue by Creator</CardTitle>
             <div className="flex gap-2">
-              <CSVImportDialog
-                title="Import Revenue"
-                expectedHeaders={["Creator", "Month", "Brand Deals", "Platform Ads", "Other"]}
-                exampleRow={["Alex Rivera", "Jan 2026", "8000", "7500", "3000"]}
-                templateName="revenue"
-                onImport={handleImport}
-              />
-              <Button variant="outline" size="sm" onClick={handleExport}>
-                <Download className="h-4 w-4 mr-2" />
-                Export CSV
-              </Button>
+              <CSVImportDialog title="Import Revenue" expectedHeaders={["Creator", "Month", "Brand Deals", "Platform Ads", "Other"]} exampleRow={["Alex Rivera", "Jan 2026", "8000", "7500", "3000"]} templateName="revenue" onImport={handleImport} />
+              <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -149,11 +137,12 @@ export default function RevenueTracker() {
                 <TableHead className="text-right">Platform Ads</TableHead>
                 <TableHead className="text-right">Other</TableHead>
                 <TableHead className="text-right">Total</TableHead>
+                <TableHead className="w-[80px]" />
               </TableRow>
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No revenue data found</TableCell></TableRow>
+                <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No revenue data found</TableCell></TableRow>
               ) : (
                 filtered.map((r) => (
                   <TableRow key={r.id}>
@@ -163,6 +152,9 @@ export default function RevenueTracker() {
                     <TableCell className="text-right text-card-foreground">${r.platformAds.toLocaleString()}</TableCell>
                     <TableCell className="text-right text-card-foreground">${r.other.toLocaleString()}</TableCell>
                     <TableCell className="text-right font-semibold text-card-foreground">${r.total.toLocaleString()}</TableCell>
+                    <TableCell>
+                      <EditDeleteActions item={r} fields={revenueFields} entityName="Revenue Entry" onUpdate={handleUpdate} onDelete={deleteRevenue} />
+                    </TableCell>
                   </TableRow>
                 ))
               )}

@@ -6,10 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Search, Download, Upload } from "lucide-react";
+import { Search, Download } from "lucide-react";
 import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
+import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import type { Creator } from "@/data/mockData";
 
 const platformColor: Record<string, string> = {
@@ -17,15 +18,23 @@ const platformColor: Record<string, string> = {
   TikTok: "bg-accent text-accent-foreground",
   Instagram: "bg-warning/10 text-warning",
 };
-
 const statusColor: Record<string, string> = {
   Active: "bg-success/10 text-success",
   Expired: "bg-destructive/10 text-destructive",
   Pending: "bg-warning/10 text-warning",
 };
 
+const creatorFields: FieldConfig[] = [
+  { key: "name", label: "Name", type: "text" },
+  { key: "platform", label: "Platform", type: "select", options: ["YouTube", "TikTok", "Instagram"] },
+  { key: "followers", label: "Followers", type: "number" },
+  { key: "tier", label: "Tier", type: "select", options: ["Nano", "Micro", "Macro", "Mega"] },
+  { key: "contractStatus", label: "Contract Status", type: "select", options: ["Active", "Expired", "Pending"] },
+  { key: "monthlyRevenue", label: "Monthly Revenue", type: "number" },
+];
+
 export default function CreatorManagement() {
-  const { creators, addCreators } = useData();
+  const { creators, addCreators, updateCreator, deleteCreator } = useData();
   const [search, setSearch] = useState("");
   const [platformFilter, setPlatformFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
@@ -42,35 +51,21 @@ export default function CreatorManagement() {
   }, [creators, search, platformFilter, tierFilter, statusFilter]);
 
   const handleExport = () => {
-    exportToCSV(
-      "creators",
-      ["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"],
-      filtered.map((c) => [c.name, c.platform, c.followers, c.tier, c.contractStatus, c.monthlyRevenue])
-    );
+    exportToCSV("creators", ["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"], filtered.map((c) => [c.name, c.platform, c.followers, c.tier, c.contractStatus, c.monthlyRevenue]));
   };
 
   const handleImport = (rows: string[][]) => {
     const errors: string[] = [];
     const items: Creator[] = [];
-
     rows.slice(1).forEach((row, idx) => {
       const [name, platform, followers, tier, contractStatus, monthlyRevenue] = row;
-      if (!name || !platform) {
-        errors.push(`Row ${idx + 2}: Missing name or platform`);
-        return;
-      }
+      if (!name || !platform) { errors.push(`Row ${idx + 2}: Missing name or platform`); return; }
       const validPlatforms = ["YouTube", "TikTok", "Instagram"];
       const validTiers = ["Nano", "Micro", "Macro", "Mega"];
       const validStatuses = ["Active", "Expired", "Pending"];
-
-      if (!validPlatforms.includes(platform)) {
-        errors.push(`Row ${idx + 2}: Invalid platform "${platform}"`);
-        return;
-      }
-
+      if (!validPlatforms.includes(platform)) { errors.push(`Row ${idx + 2}: Invalid platform "${platform}"`); return; }
       items.push({
-        id: `imported-${Date.now()}-${idx}`,
-        name,
+        id: `imported-${Date.now()}-${idx}`, name,
         platform: platform as Creator["platform"],
         followers: parseInt(followers) || 0,
         tier: validTiers.includes(tier) ? (tier as Creator["tier"]) : "Micro",
@@ -79,7 +74,6 @@ export default function CreatorManagement() {
         avatar: name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase(),
       });
     });
-
     if (items.length > 0) addCreators(items);
     return { success: items.length, errors };
   };
@@ -90,17 +84,8 @@ export default function CreatorManagement() {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-base">All Creators</CardTitle>
           <div className="flex gap-2">
-            <CSVImportDialog
-              title="Import Creators"
-              expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]}
-              exampleRow={["Alex Rivera", "YouTube", "1250000", "Macro", "Active", "18500"]}
-              templateName="creators"
-              onImport={handleImport}
-            />
-            <Button variant="outline" size="sm" onClick={handleExport}>
-              <Download className="h-4 w-4 mr-2" />
-              Export CSV
-            </Button>
+            <CSVImportDialog title="Import Creators" expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]} exampleRow={["Alex Rivera", "YouTube", "1250000", "Macro", "Active", "18500"]} templateName="creators" onImport={handleImport} />
+            <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
           </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -148,31 +133,29 @@ export default function CreatorManagement() {
               <TableHead>Tier</TableHead>
               <TableHead>Contract</TableHead>
               <TableHead className="text-right">Monthly Rev</TableHead>
+              <TableHead className="w-[80px]" />
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">No creators found</TableCell>
-              </TableRow>
+              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No creators found</TableCell></TableRow>
             ) : (
               filtered.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarFallback className="bg-primary/10 text-primary text-xs">{c.avatar}</AvatarFallback>
-                      </Avatar>
+                      <Avatar className="h-8 w-8"><AvatarFallback className="bg-primary/10 text-primary text-xs">{c.avatar}</AvatarFallback></Avatar>
                       <span className="font-medium text-card-foreground">{c.name}</span>
                     </div>
                   </TableCell>
                   <TableCell><Badge variant="secondary" className={platformColor[c.platform]}>{c.platform}</Badge></TableCell>
-                  <TableCell className="text-right text-card-foreground">
-                    {c.followers >= 1_000_000 ? `${(c.followers / 1_000_000).toFixed(1)}M` : `${(c.followers / 1_000).toFixed(1)}K`}
-                  </TableCell>
+                  <TableCell className="text-right text-card-foreground">{c.followers >= 1_000_000 ? `${(c.followers / 1_000_000).toFixed(1)}M` : `${(c.followers / 1_000).toFixed(1)}K`}</TableCell>
                   <TableCell><span className="text-sm text-muted-foreground">{c.tier}</span></TableCell>
                   <TableCell><Badge variant="secondary" className={statusColor[c.contractStatus]}>{c.contractStatus}</Badge></TableCell>
                   <TableCell className="text-right font-medium text-card-foreground">${c.monthlyRevenue.toLocaleString()}</TableCell>
+                  <TableCell>
+                    <EditDeleteActions item={c} fields={creatorFields} entityName="Creator" onUpdate={updateCreator} onDelete={deleteCreator} />
+                  </TableCell>
                 </TableRow>
               ))
             )}
