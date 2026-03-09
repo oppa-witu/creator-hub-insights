@@ -11,6 +11,7 @@ import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
 import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import { AddRecordDialog } from "@/components/AddRecordDialog";
+import { InlineEditCell } from "@/components/InlineEditCell";
 import type { ContentMetric } from "@/data/mockData";
 
 type SortKey = "views" | "engagementRate" | "posts";
@@ -136,11 +137,48 @@ export default function ContentPerformance() {
             )}
             {sorted.map((m) => (
               <TableRow key={m.id}>
-                <TableCell className="font-medium text-card-foreground">{m.creatorName}</TableCell>
-                <TableCell><Badge variant="secondary" className={platformColor[m.platform]}>{m.platform}</Badge></TableCell>
-                <TableCell className="text-card-foreground">{m.views >= 1_000_000 ? `${(m.views / 1_000_000).toFixed(1)}M` : `${(m.views / 1_000).toFixed(0)}K`}</TableCell>
-                <TableCell className="text-card-foreground">{m.engagementRate}%</TableCell>
-                <TableCell className="text-card-foreground">{m.posts}</TableCell>
+                <TableCell>
+                  <InlineEditCell
+                    value={m.creatorName}
+                    type="text"
+                    className="font-medium text-card-foreground"
+                    onSave={async (v) => await updateContentMetric(m.id, { creatorName: String(v) })}
+                  />
+                </TableCell>
+                <TableCell>
+                  <InlineEditCell
+                    value={m.platform}
+                    type="select"
+                    options={["YouTube", "TikTok", "Instagram"]}
+                    onSave={async (v) => await updateContentMetric(m.id, { platform: String(v) as ContentMetric["platform"] })}
+                  />
+                </TableCell>
+                <TableCell>
+                  <InlineEditCell
+                    value={m.views}
+                    type="number"
+                    displayValue={m.views >= 1_000_000 ? `${(m.views / 1_000_000).toFixed(1)}M` : `${(m.views / 1_000).toFixed(0)}K`}
+                    className="text-card-foreground"
+                    onSave={async (v) => await updateContentMetric(m.id, { views: Number(v) })}
+                  />
+                </TableCell>
+                <TableCell>
+                  <InlineEditCell
+                    value={m.engagementRate}
+                    type="number"
+                    displayValue={`${m.engagementRate}%`}
+                    className="text-card-foreground"
+                    onSave={async (v) => await updateContentMetric(m.id, { engagementRate: Number(v) })}
+                  />
+                </TableCell>
+                <TableCell>
+                  <InlineEditCell
+                    value={m.posts}
+                    type="number"
+                    className="text-card-foreground"
+                    onSave={async (v) => await updateContentMetric(m.id, { posts: Number(v) })}
+                  />
+                </TableCell>
                 <TableCell>
                   <EditDeleteActions item={m} fields={metricFields} entityName="Content Metric" onUpdate={updateContentMetric} onDelete={deleteContentMetric} />
                 </TableCell>
