@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowUpDown, Download } from "lucide-react";
+import { ArrowUpDown, Download, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { contentMetrics, type ContentMetric } from "@/data/mockData";
 import { exportToCSV } from "@/lib/exportCSV";
 
@@ -12,9 +14,21 @@ type SortKey = "views" | "engagementRate" | "posts";
 export default function ContentPerformance() {
   const [sortKey, setSortKey] = useState<SortKey>("views");
   const [sortAsc, setSortAsc] = useState(false);
+  const [search, setSearch] = useState("");
+  const [platformFilter, setPlatformFilter] = useState("all");
 
-  const sorted = [...contentMetrics].sort((a, b) =>
-    sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return contentMetrics.filter((m) => {
+      if (q && !m.creatorName.toLowerCase().includes(q)) return false;
+      if (platformFilter !== "all" && m.platform !== platformFilter) return false;
+      return true;
+    });
+  }, [search, platformFilter]);
+
+  const sorted = useMemo(
+    () => [...filtered].sort((a, b) => (sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey])),
+    [filtered, sortKey, sortAsc]
   );
 
   const toggleSort = (key: SortKey) => {
@@ -39,12 +53,27 @@ export default function ContentPerformance() {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-base">Content Performance — Feb 2026</CardTitle>
+        <div className="flex flex-wrap items-center gap-3">
+          <CardTitle className="text-base mr-auto">Content Performance — Feb 2026</CardTitle>
           <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export CSV
           </Button>
+        </div>
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Search creator…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+          </div>
+          <Select value={platformFilter} onValueChange={setPlatformFilter}>
+            <SelectTrigger className="w-[160px]"><SelectValue placeholder="Platform" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Platforms</SelectItem>
+              <SelectItem value="YouTube">YouTube</SelectItem>
+              <SelectItem value="TikTok">TikTok</SelectItem>
+              <SelectItem value="Instagram">Instagram</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </CardHeader>
       <CardContent className="overflow-x-auto">
@@ -71,6 +100,11 @@ export default function ContentPerformance() {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {sorted.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center text-muted-foreground italic py-8">No results found</TableCell>
+              </TableRow>
+            )}
             {sorted.map((m) => (
               <TableRow key={m.id}>
                 <TableCell className="font-medium text-card-foreground">{m.creatorName}</TableCell>
