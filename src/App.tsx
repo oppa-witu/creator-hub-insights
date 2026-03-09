@@ -13,6 +13,7 @@ import RevenueTracker from "@/pages/RevenueTracker";
 import BrandDeals from "@/pages/BrandDeals";
 import ContentPerformance from "@/pages/ContentPerformance";
 import Auth from "@/pages/Auth";
+import ProfileSettings from "@/pages/ProfileSettings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
                         <Route path="/revenue" element={<RevenueTracker />} />
                         <Route path="/deals" element={<BrandDeals />} />
                         <Route path="/content" element={<ContentPerformance />} />
+                        <Route path="/profile" element={<ProfileSettings />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </DashboardLayout>
