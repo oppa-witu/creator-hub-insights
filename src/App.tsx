@@ -13,6 +13,7 @@ import RevenueTracker from "@/pages/RevenueTracker";
 import BrandDeals from "@/pages/BrandDeals";
 import ContentPerformance from "@/pages/ContentPerformance";
 import Auth from "@/pages/Auth";
+import ResetPassword from "@/pages/ResetPassword";
 import ProfileSettings from "@/pages/ProfileSettings";
 import NotFound from "./pages/NotFound";
 
