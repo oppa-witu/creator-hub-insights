@@ -4,7 +4,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Download, Search } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { CalendarIcon, Download, Search, X } from "lucide-react";
+import { format } from "date-fns";
 import { brandDeals } from "@/data/mockData";
 import { exportToCSV } from "@/lib/exportCSV";
 
@@ -28,6 +31,8 @@ export default function BrandDeals() {
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
+  const [dateFrom, setDateFrom] = useState<Date | undefined>();
+  const [dateTo, setDateTo] = useState<Date | undefined>();
 
   const uniqueCreators = useMemo(() => [...new Set(brandDeals.map((d) => d.creatorName))].sort(), []);
 
@@ -37,9 +42,11 @@ export default function BrandDeals() {
       if (q && !d.brand.toLowerCase().includes(q) && !d.creatorName.toLowerCase().includes(q)) return false;
       if (stageFilter !== "all" && d.stage !== stageFilter) return false;
       if (creatorFilter !== "all" && d.creatorName !== creatorFilter) return false;
+      if (dateFrom && new Date(d.date) < dateFrom) return false;
+      if (dateTo && new Date(d.date) > dateTo) return false;
       return true;
     });
-  }, [search, stageFilter, creatorFilter]);
+  }, [search, stageFilter, creatorFilter, dateFrom, dateTo]);
 
   const handleExport = () => {
     exportToCSV(
@@ -70,6 +77,33 @@ export default function BrandDeals() {
             {uniqueCreators.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
           </SelectContent>
         </Select>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="w-[150px] justify-start text-left font-normal">
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              {dateFrom ? format(dateFrom, "MMM d, yyyy") : "From date"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar mode="single" selected={dateFrom} onSelect={setDateFrom} initialFocus />
+          </PopoverContent>
+        </Popover>
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="w-[150px] justify-start text-left font-normal">
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              {dateTo ? format(dateTo, "MMM d, yyyy") : "To date"}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0" align="start">
+            <Calendar mode="single" selected={dateTo} onSelect={setDateTo} initialFocus />
+          </PopoverContent>
+        </Popover>
+        {(dateFrom || dateTo) && (
+          <Button variant="ghost" size="sm" onClick={() => { setDateFrom(undefined); setDateTo(undefined); }}>
+            <X className="h-4 w-4" />
+          </Button>
+        )}
         <Button variant="outline" size="sm" onClick={handleExport}>
           <Download className="h-4 w-4 mr-2" />
           Export CSV
