@@ -2,9 +2,12 @@ import { Users, DollarSign, Eye, Handshake } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import KPICard from "@/components/KPICard";
-import { creators, brandDeals, monthlyKPI, contentMetrics } from "@/data/mockData";
+import { useData } from "@/context/DataContext";
+import { monthlyKPI } from "@/data/mockData";
 
 export default function Overview() {
+  const { creators, brandDeals, contentMetrics } = useData();
+
   const totalCreators = creators.length;
   const totalRevenue = creators.reduce((s, c) => s + c.monthlyRevenue, 0);
   const totalViews = contentMetrics.reduce((s, c) => s + c.views, 0);
