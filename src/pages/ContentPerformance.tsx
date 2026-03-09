@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ArrowUpDown } from "lucide-react";
+import { ArrowUpDown, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { contentMetrics, type ContentMetric } from "@/data/mockData";
+import { exportToCSV } from "@/lib/exportCSV";
 
 type SortKey = "views" | "engagementRate" | "posts";
 
@@ -27,10 +28,24 @@ export default function ContentPerformance() {
     Instagram: "bg-warning/10 text-warning",
   };
 
+  const handleExport = () => {
+    exportToCSV(
+      "content-performance",
+      ["Creator", "Platform", "Views", "Engagement Rate (%)", "Posts"],
+      sorted.map((m) => [m.creatorName, m.platform, m.views, m.engagementRate, m.posts])
+    );
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Content Performance — Feb 2026</CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base">Content Performance — Feb 2026</CardTitle>
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="h-4 w-4 mr-2" />
+            Export CSV
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="overflow-x-auto">
         <Table>
@@ -59,9 +74,7 @@ export default function ContentPerformance() {
             {sorted.map((m) => (
               <TableRow key={m.id}>
                 <TableCell className="font-medium text-card-foreground">{m.creatorName}</TableCell>
-                <TableCell>
-                  <Badge variant="secondary" className={platformColor[m.platform]}>{m.platform}</Badge>
-                </TableCell>
+                <TableCell><Badge variant="secondary" className={platformColor[m.platform]}>{m.platform}</Badge></TableCell>
                 <TableCell className="text-card-foreground">
                   {m.views >= 1_000_000 ? `${(m.views / 1_000_000).toFixed(1)}M` : `${(m.views / 1_000).toFixed(0)}K`}
                 </TableCell>

@@ -3,9 +3,11 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Search, Download } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
 import { revenueData } from "@/data/mockData";
+import { exportToCSV } from "@/lib/exportCSV";
 
 const months = [...new Set(revenueData.map((r) => r.month))];
 const creatorNames = [...new Set(revenueData.map((r) => r.creatorName))];
@@ -35,12 +37,18 @@ export default function RevenueTracker() {
     return Object.values(grouped);
   }, [filtered]);
 
+  const handleExport = () => {
+    exportToCSV(
+      "revenue",
+      ["Creator", "Month", "Brand Deals", "Platform Ads", "Other", "Total"],
+      filtered.map((r) => [r.creatorName, r.month, r.brandDeal, r.platformAds, r.other, r.total])
+    );
+  };
+
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Revenue by Source</CardTitle>
-        </CardHeader>
+        <CardHeader><CardTitle className="text-base">Revenue by Source</CardTitle></CardHeader>
         <CardContent>
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
@@ -48,15 +56,7 @@ export default function RevenueTracker() {
                 <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                 <XAxis dataKey="month" tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
                 <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} tickFormatter={(v) => `$${v / 1000}k`} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "hsl(var(--card))",
-                    border: "1px solid hsl(var(--border))",
-                    borderRadius: "var(--radius)",
-                    color: "hsl(var(--card-foreground))",
-                  }}
-                  formatter={(value: number) => `$${value.toLocaleString()}`}
-                />
+                <Tooltip contentStyle={{ backgroundColor: "hsl(var(--card))", border: "1px solid hsl(var(--border))", borderRadius: "var(--radius)", color: "hsl(var(--card-foreground))" }} formatter={(value: number) => `$${value.toLocaleString()}`} />
                 <Legend />
                 <Bar dataKey="brandDeal" name="Brand Deals" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="platformAds" name="Platform Ads" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
@@ -69,37 +69,30 @@ export default function RevenueTracker() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">Revenue by Creator</CardTitle>
+          <div className="flex items-center justify-between">
+            <CardTitle className="text-base">Revenue by Creator</CardTitle>
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search creators..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="pl-9"
-              />
+              <Input placeholder="Search creators..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
             </div>
             <Select value={creatorFilter} onValueChange={setCreatorFilter}>
-              <SelectTrigger className="w-full sm:w-[160px]">
-                <SelectValue placeholder="Creator" />
-              </SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[160px]"><SelectValue placeholder="Creator" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Creators</SelectItem>
-                {creatorNames.map((name) => (
-                  <SelectItem key={name} value={name}>{name}</SelectItem>
-                ))}
+                {creatorNames.map((name) => (<SelectItem key={name} value={name}>{name}</SelectItem>))}
               </SelectContent>
             </Select>
             <Select value={monthFilter} onValueChange={setMonthFilter}>
-              <SelectTrigger className="w-full sm:w-[140px]">
-                <SelectValue placeholder="Month" />
-              </SelectTrigger>
+              <SelectTrigger className="w-full sm:w-[140px]"><SelectValue placeholder="Month" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Months</SelectItem>
-                {months.map((m) => (
-                  <SelectItem key={m} value={m}>{m}</SelectItem>
-                ))}
+                {months.map((m) => (<SelectItem key={m} value={m}>{m}</SelectItem>))}
               </SelectContent>
             </Select>
           </div>
@@ -118,11 +111,7 @@ export default function RevenueTracker() {
             </TableHeader>
             <TableBody>
               {filtered.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                    No revenue data found
-                  </TableCell>
-                </TableRow>
+                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">No revenue data found</TableCell></TableRow>
               ) : (
                 filtered.map((r) => (
                   <TableRow key={r.id}>
