@@ -11,6 +11,7 @@ import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
 import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import { AddRecordDialog } from "@/components/AddRecordDialog";
+import { InlineEditCell } from "@/components/InlineEditCell";
 import type { RevenueEntry } from "@/data/mockData";
 
 const revenueFields: FieldConfig[] = [
