@@ -194,6 +194,8 @@ export default function Auth() {
               {isLogin ? "Sign up" : "Sign in"}
             </button>
           </p>
+          </>
+          )}
         </CardContent>
       </Card>
     </div>
