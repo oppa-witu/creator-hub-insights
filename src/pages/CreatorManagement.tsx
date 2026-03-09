@@ -5,8 +5,10 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Search, Download } from "lucide-react";
 import { creators } from "@/data/mockData";
+import { exportToCSV } from "@/lib/exportCSV";
 
 const platformColor: Record<string, string> = {
   YouTube: "bg-destructive/10 text-destructive",
@@ -36,24 +38,31 @@ export default function CreatorManagement() {
     });
   }, [search, platformFilter, tierFilter, statusFilter]);
 
+  const handleExport = () => {
+    exportToCSV(
+      "creators",
+      ["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"],
+      filtered.map((c) => [c.name, c.platform, c.followers, c.tier, c.contractStatus, c.monthlyRevenue])
+    );
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">All Creators</CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="text-base">All Creators</CardTitle>
+          <Button variant="outline" size="sm" onClick={handleExport}>
+            <Download className="h-4 w-4 mr-2" />
+            Export CSV
+          </Button>
+        </div>
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search creators..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
-            />
+            <Input placeholder="Search creators..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
           </div>
           <Select value={platformFilter} onValueChange={setPlatformFilter}>
-            <SelectTrigger className="w-full sm:w-[140px]">
-              <SelectValue placeholder="Platform" />
-            </SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[140px]"><SelectValue placeholder="Platform" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Platforms</SelectItem>
               <SelectItem value="YouTube">YouTube</SelectItem>
@@ -62,9 +71,7 @@ export default function CreatorManagement() {
             </SelectContent>
           </Select>
           <Select value={tierFilter} onValueChange={setTierFilter}>
-            <SelectTrigger className="w-full sm:w-[130px]">
-              <SelectValue placeholder="Tier" />
-            </SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[130px]"><SelectValue placeholder="Tier" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Tiers</SelectItem>
               <SelectItem value="Nano">Nano</SelectItem>
@@ -74,9 +81,7 @@ export default function CreatorManagement() {
             </SelectContent>
           </Select>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full sm:w-[140px]">
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
+            <SelectTrigger className="w-full sm:w-[140px]"><SelectValue placeholder="Status" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Statuses</SelectItem>
               <SelectItem value="Active">Active</SelectItem>
@@ -101,9 +106,7 @@ export default function CreatorManagement() {
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                  No creators found
-                </TableCell>
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">No creators found</TableCell>
               </TableRow>
             ) : (
               filtered.map((c) => (
@@ -116,23 +119,13 @@ export default function CreatorManagement() {
                       <span className="font-medium text-card-foreground">{c.name}</span>
                     </div>
                   </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={platformColor[c.platform]}>{c.platform}</Badge>
-                  </TableCell>
+                  <TableCell><Badge variant="secondary" className={platformColor[c.platform]}>{c.platform}</Badge></TableCell>
                   <TableCell className="text-right text-card-foreground">
-                    {c.followers >= 1_000_000
-                      ? `${(c.followers / 1_000_000).toFixed(1)}M`
-                      : `${(c.followers / 1_000).toFixed(1)}K`}
+                    {c.followers >= 1_000_000 ? `${(c.followers / 1_000_000).toFixed(1)}M` : `${(c.followers / 1_000).toFixed(1)}K`}
                   </TableCell>
-                  <TableCell>
-                    <span className="text-sm text-muted-foreground">{c.tier}</span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary" className={statusColor[c.contractStatus]}>{c.contractStatus}</Badge>
-                  </TableCell>
-                  <TableCell className="text-right font-medium text-card-foreground">
-                    ${c.monthlyRevenue.toLocaleString()}
-                  </TableCell>
+                  <TableCell><span className="text-sm text-muted-foreground">{c.tier}</span></TableCell>
+                  <TableCell><Badge variant="secondary" className={statusColor[c.contractStatus]}>{c.contractStatus}</Badge></TableCell>
+                  <TableCell className="text-right font-medium text-card-foreground">${c.monthlyRevenue.toLocaleString()}</TableCell>
                 </TableRow>
               ))
             )}
