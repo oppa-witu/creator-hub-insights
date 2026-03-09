@@ -1,5 +1,5 @@
 export function downloadTemplate(filename: string, headers: string[], exampleRow?: (string | number)[]) {
-  const rows = [headers];
+  const rows: (string | number)[][] = [headers];
   if (exampleRow) {
     rows.push(exampleRow);
   }
