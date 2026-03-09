@@ -34,7 +34,7 @@ const creatorFields: FieldConfig[] = [
 ];
 
 export default function CreatorManagement() {
-  const { creators, addCreators, updateCreator, deleteCreator } = useData();
+  const { creators, addCreators, addCreator, updateCreator, deleteCreator } = useData();
   const [search, setSearch] = useState("");
   const [platformFilter, setPlatformFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
