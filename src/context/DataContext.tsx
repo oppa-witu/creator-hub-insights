@@ -176,6 +176,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     <DataContext.Provider value={{
       creators, revenueData, brandDeals, contentMetrics, loading,
       addCreators, addRevenue, addBrandDeals, addContentMetrics,
+      addCreator, addRevenueEntry, addBrandDeal, addContentMetric,
       updateCreator, deleteCreator, updateRevenue, deleteRevenue,
       updateBrandDeal, deleteBrandDeal, updateContentMetric, deleteContentMetric,
     }}>
