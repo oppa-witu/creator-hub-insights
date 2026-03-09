@@ -6,12 +6,15 @@ import { ArrowUpDown, Download, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { contentMetrics, type ContentMetric } from "@/data/mockData";
+import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
+import { CSVImportDialog } from "@/components/CSVImportDialog";
+import type { ContentMetric } from "@/data/mockData";
 
 type SortKey = "views" | "engagementRate" | "posts";
 
 export default function ContentPerformance() {
+  const { contentMetrics, addContentMetrics } = useData();
   const [sortKey, setSortKey] = useState<SortKey>("views");
   const [sortAsc, setSortAsc] = useState(false);
   const [search, setSearch] = useState("");
@@ -24,7 +27,7 @@ export default function ContentPerformance() {
       if (platformFilter !== "all" && m.platform !== platformFilter) return false;
       return true;
     });
-  }, [search, platformFilter]);
+  }, [contentMetrics, search, platformFilter]);
 
   const sorted = useMemo(
     () => [...filtered].sort((a, b) => (sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey])),
@@ -50,11 +53,47 @@ export default function ContentPerformance() {
     );
   };
 
+  const handleImport = (rows: string[][]) => {
+    const errors: string[] = [];
+    const items: ContentMetric[] = [];
+
+    rows.slice(1).forEach((row, idx) => {
+      const [creatorName, platform, views, engagementRate, posts, month] = row;
+      if (!creatorName || !platform) {
+        errors.push(`Row ${idx + 2}: Missing creator or platform`);
+        return;
+      }
+      const validPlatforms = ["YouTube", "TikTok", "Instagram"];
+      if (!validPlatforms.includes(platform)) {
+        errors.push(`Row ${idx + 2}: Invalid platform "${platform}"`);
+        return;
+      }
+
+      items.push({
+        id: `imported-${Date.now()}-${idx}`,
+        creatorName,
+        platform: platform as ContentMetric["platform"],
+        views: parseInt(views) || 0,
+        engagementRate: parseFloat(engagementRate) || 0,
+        posts: parseInt(posts) || 0,
+        month: month || "Feb 2026",
+      });
+    });
+
+    if (items.length > 0) addContentMetrics(items);
+    return { success: items.length, errors };
+  };
+
   return (
     <Card>
       <CardHeader>
         <div className="flex flex-wrap items-center gap-3">
           <CardTitle className="text-base mr-auto">Content Performance — Feb 2026</CardTitle>
+          <CSVImportDialog
+            title="Import Content Metrics"
+            expectedHeaders={["Creator", "Platform", "Views", "Engagement Rate", "Posts", "Month"]}
+            onImport={handleImport}
+          />
           <Button variant="outline" size="sm" onClick={handleExport}>
             <Download className="h-4 w-4 mr-2" />
             Export CSV
