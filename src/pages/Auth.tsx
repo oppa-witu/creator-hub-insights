@@ -89,6 +89,34 @@ export default function Auth() {
           </p>
         </CardHeader>
         <CardContent className="space-y-4">
+          {showForgot ? (
+            <form onSubmit={handleForgotPassword} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="forgot-email">Email</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="forgot-email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    className="pl-9"
+                    required
+                  />
+                </div>
+              </div>
+              <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? "Sending…" : "Send Reset Link"}
+              </Button>
+              <p className="text-center text-sm text-muted-foreground">
+                <button type="button" onClick={() => setShowForgot(false)} className="font-medium text-primary hover:underline">
+                  Back to Sign In
+                </button>
+              </p>
+            </form>
+          ) : (
+          <>
           <Button
             variant="outline"
             className="w-full"
