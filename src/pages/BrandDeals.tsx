@@ -1,7 +1,10 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useMemo } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Download, Search } from "lucide-react";
 import { brandDeals } from "@/data/mockData";
 import { exportToCSV } from "@/lib/exportCSV";
 
@@ -22,17 +25,51 @@ const stageBadge: Record<string, string> = {
 };
 
 export default function BrandDeals() {
+  const [search, setSearch] = useState("");
+  const [stageFilter, setStageFilter] = useState("all");
+  const [creatorFilter, setCreatorFilter] = useState("all");
+
+  const uniqueCreators = useMemo(() => [...new Set(brandDeals.map((d) => d.creatorName))].sort(), []);
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return brandDeals.filter((d) => {
+      if (q && !d.brand.toLowerCase().includes(q) && !d.creatorName.toLowerCase().includes(q)) return false;
+      if (stageFilter !== "all" && d.stage !== stageFilter) return false;
+      if (creatorFilter !== "all" && d.creatorName !== creatorFilter) return false;
+      return true;
+    });
+  }, [search, stageFilter, creatorFilter]);
+
   const handleExport = () => {
     exportToCSV(
       "brand-deals",
       ["Brand", "Creator", "Value", "Stage", "Date"],
-      brandDeals.map((d) => [d.brand, d.creatorName, d.value, d.stage, d.date])
+      filtered.map((d) => [d.brand, d.creatorName, d.value, d.stage, d.date])
     );
   };
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 min-w-[200px]">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input placeholder="Search brand or creator…" value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
+        </div>
+        <Select value={stageFilter} onValueChange={setStageFilter}>
+          <SelectTrigger className="w-[160px]"><SelectValue placeholder="Stage" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Stages</SelectItem>
+            {stages.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={creatorFilter} onValueChange={setCreatorFilter}>
+          <SelectTrigger className="w-[180px]"><SelectValue placeholder="Creator" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Creators</SelectItem>
+            {uniqueCreators.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <Button variant="outline" size="sm" onClick={handleExport}>
           <Download className="h-4 w-4 mr-2" />
           Export CSV
@@ -40,7 +77,8 @@ export default function BrandDeals() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stages.map((stage) => {
-          const deals = brandDeals.filter((d) => d.stage === stage);
+          if (stageFilter !== "all" && stageFilter !== stage) return null;
+          const deals = filtered.filter((d) => d.stage === stage);
           const total = deals.reduce((s, d) => s + d.value, 0);
           return (
             <div key={stage} className="space-y-3">
@@ -49,6 +87,7 @@ export default function BrandDeals() {
                 <span className="text-xs text-muted-foreground">{deals.length} deals</span>
               </div>
               <p className="text-xs text-muted-foreground mb-2">Total: ${total.toLocaleString()}</p>
+              {deals.length === 0 && <p className="text-xs text-muted-foreground italic">No deals found</p>}
               {deals.map((deal) => (
                 <Card key={deal.id} className={`border-l-4 ${stageStyle[stage]}`}>
                   <CardContent className="p-4 space-y-2">
