@@ -10,6 +10,7 @@ import { Search, Download } from "lucide-react";
 import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
+import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
 import { AddRecordDialog } from "@/components/AddRecordDialog";
 import type { Creator } from "@/data/mockData";
 
