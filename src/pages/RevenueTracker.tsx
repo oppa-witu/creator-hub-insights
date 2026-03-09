@@ -22,7 +22,7 @@ const revenueFields: FieldConfig[] = [
 ];
 
 export default function RevenueTracker() {
-  const { revenueData, addRevenue, updateRevenue, deleteRevenue } = useData();
+  const { revenueData, addRevenue, addRevenueEntry, updateRevenue, deleteRevenue } = useData();
   const [search, setSearch] = useState("");
   const [monthFilter, setMonthFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
