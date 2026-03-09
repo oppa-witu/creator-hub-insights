@@ -8,8 +8,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Calendar } from "@/components/ui/calendar";
 import { CalendarIcon, Download, Search, X } from "lucide-react";
 import { format } from "date-fns";
-import { brandDeals } from "@/data/mockData";
+import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
+import { CSVImportDialog } from "@/components/CSVImportDialog";
+import type { BrandDeal } from "@/data/mockData";
 
 const stages = ["Prospecting", "Pitched", "Negotiating", "Closed"] as const;
 
@@ -28,13 +30,14 @@ const stageBadge: Record<string, string> = {
 };
 
 export default function BrandDeals() {
+  const { brandDeals, addBrandDeals } = useData();
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
   const [dateFrom, setDateFrom] = useState<Date | undefined>();
   const [dateTo, setDateTo] = useState<Date | undefined>();
 
-  const uniqueCreators = useMemo(() => [...new Set(brandDeals.map((d) => d.creatorName))].sort(), []);
+  const uniqueCreators = useMemo(() => [...new Set(brandDeals.map((d) => d.creatorName))].sort(), [brandDeals]);
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
@@ -46,7 +49,7 @@ export default function BrandDeals() {
       if (dateTo && new Date(d.date) > dateTo) return false;
       return true;
     });
-  }, [search, stageFilter, creatorFilter, dateFrom, dateTo]);
+  }, [brandDeals, search, stageFilter, creatorFilter, dateFrom, dateTo]);
 
   const handleExport = () => {
     exportToCSV(
@@ -54,6 +57,33 @@ export default function BrandDeals() {
       ["Brand", "Creator", "Value", "Stage", "Date"],
       filtered.map((d) => [d.brand, d.creatorName, d.value, d.stage, d.date])
     );
+  };
+
+  const handleImport = (rows: string[][]) => {
+    const errors: string[] = [];
+    const items: BrandDeal[] = [];
+
+    rows.slice(1).forEach((row, idx) => {
+      const [brand, creatorName, value, stage, date] = row;
+      if (!brand || !creatorName) {
+        errors.push(`Row ${idx + 2}: Missing brand or creator`);
+        return;
+      }
+      const validStages = ["Prospecting", "Pitched", "Negotiating", "Closed"];
+      const parsedStage = validStages.includes(stage) ? (stage as BrandDeal["stage"]) : "Prospecting";
+
+      items.push({
+        id: `imported-${Date.now()}-${idx}`,
+        brand,
+        creatorName,
+        value: parseFloat(value) || 0,
+        stage: parsedStage,
+        date: date || new Date().toISOString().split("T")[0],
+      });
+    });
+
+    if (items.length > 0) addBrandDeals(items);
+    return { success: items.length, errors };
   };
 
   return (
@@ -104,6 +134,11 @@ export default function BrandDeals() {
             <X className="h-4 w-4" />
           </Button>
         )}
+        <CSVImportDialog
+          title="Import Brand Deals"
+          expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]}
+          onImport={handleImport}
+        />
         <Button variant="outline" size="sm" onClick={handleExport}>
           <Download className="h-4 w-4 mr-2" />
           Export CSV

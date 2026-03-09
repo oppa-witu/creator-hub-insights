@@ -6,9 +6,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Search, Download } from "lucide-react";
-import { creators } from "@/data/mockData";
+import { Search, Download, Upload } from "lucide-react";
+import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
+import { CSVImportDialog } from "@/components/CSVImportDialog";
+import type { Creator } from "@/data/mockData";
 
 const platformColor: Record<string, string> = {
   YouTube: "bg-destructive/10 text-destructive",
@@ -23,6 +25,7 @@ const statusColor: Record<string, string> = {
 };
 
 export default function CreatorManagement() {
+  const { creators, addCreators } = useData();
   const [search, setSearch] = useState("");
   const [platformFilter, setPlatformFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
@@ -36,7 +39,7 @@ export default function CreatorManagement() {
       const matchesStatus = statusFilter === "all" || c.contractStatus === statusFilter;
       return matchesSearch && matchesPlatform && matchesTier && matchesStatus;
     });
-  }, [search, platformFilter, tierFilter, statusFilter]);
+  }, [creators, search, platformFilter, tierFilter, statusFilter]);
 
   const handleExport = () => {
     exportToCSV(
@@ -46,15 +49,57 @@ export default function CreatorManagement() {
     );
   };
 
+  const handleImport = (rows: string[][]) => {
+    const errors: string[] = [];
+    const items: Creator[] = [];
+
+    rows.slice(1).forEach((row, idx) => {
+      const [name, platform, followers, tier, contractStatus, monthlyRevenue] = row;
+      if (!name || !platform) {
+        errors.push(`Row ${idx + 2}: Missing name or platform`);
+        return;
+      }
+      const validPlatforms = ["YouTube", "TikTok", "Instagram"];
+      const validTiers = ["Nano", "Micro", "Macro", "Mega"];
+      const validStatuses = ["Active", "Expired", "Pending"];
+
+      if (!validPlatforms.includes(platform)) {
+        errors.push(`Row ${idx + 2}: Invalid platform "${platform}"`);
+        return;
+      }
+
+      items.push({
+        id: `imported-${Date.now()}-${idx}`,
+        name,
+        platform: platform as Creator["platform"],
+        followers: parseInt(followers) || 0,
+        tier: validTiers.includes(tier) ? (tier as Creator["tier"]) : "Micro",
+        contractStatus: validStatuses.includes(contractStatus) ? (contractStatus as Creator["contractStatus"]) : "Pending",
+        monthlyRevenue: parseFloat(monthlyRevenue) || 0,
+        avatar: name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase(),
+      });
+    });
+
+    if (items.length > 0) addCreators(items);
+    return { success: items.length, errors };
+  };
+
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-base">All Creators</CardTitle>
-          <Button variant="outline" size="sm" onClick={handleExport}>
-            <Download className="h-4 w-4 mr-2" />
-            Export CSV
-          </Button>
+          <div className="flex gap-2">
+            <CSVImportDialog
+              title="Import Creators"
+              expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]}
+              onImport={handleImport}
+            />
+            <Button variant="outline" size="sm" onClick={handleExport}>
+              <Download className="h-4 w-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
         </div>
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
           <div className="relative flex-1">

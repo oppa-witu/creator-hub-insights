@@ -6,16 +6,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Button } from "@/components/ui/button";
 import { Search, Download } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
-import { revenueData } from "@/data/mockData";
+import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
-
-const months = [...new Set(revenueData.map((r) => r.month))];
-const creatorNames = [...new Set(revenueData.map((r) => r.creatorName))];
+import { CSVImportDialog } from "@/components/CSVImportDialog";
+import type { RevenueEntry } from "@/data/mockData";
 
 export default function RevenueTracker() {
+  const { revenueData, addRevenue } = useData();
   const [search, setSearch] = useState("");
   const [monthFilter, setMonthFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
+
+  const months = useMemo(() => [...new Set(revenueData.map((r) => r.month))], [revenueData]);
+  const creatorNames = useMemo(() => [...new Set(revenueData.map((r) => r.creatorName))], [revenueData]);
 
   const filtered = useMemo(() => {
     return revenueData.filter((r) => {
@@ -24,7 +27,7 @@ export default function RevenueTracker() {
       const matchesCreator = creatorFilter === "all" || r.creatorName === creatorFilter;
       return matchesSearch && matchesMonth && matchesCreator;
     });
-  }, [search, monthFilter, creatorFilter]);
+  }, [revenueData, search, monthFilter, creatorFilter]);
 
   const chartData = useMemo(() => {
     const grouped = filtered.reduce<Record<string, { month: string; brandDeal: number; platformAds: number; other: number }>>((acc, r) => {
@@ -43,6 +46,36 @@ export default function RevenueTracker() {
       ["Creator", "Month", "Brand Deals", "Platform Ads", "Other", "Total"],
       filtered.map((r) => [r.creatorName, r.month, r.brandDeal, r.platformAds, r.other, r.total])
     );
+  };
+
+  const handleImport = (rows: string[][]) => {
+    const errors: string[] = [];
+    const items: RevenueEntry[] = [];
+
+    rows.slice(1).forEach((row, idx) => {
+      const [creatorName, month, brandDeal, platformAds, other] = row;
+      if (!creatorName || !month) {
+        errors.push(`Row ${idx + 2}: Missing creator or month`);
+        return;
+      }
+      const bd = parseFloat(brandDeal) || 0;
+      const pa = parseFloat(platformAds) || 0;
+      const ot = parseFloat(other) || 0;
+
+      items.push({
+        id: `imported-${Date.now()}-${idx}`,
+        creatorId: `imported-creator-${idx}`,
+        creatorName,
+        month,
+        brandDeal: bd,
+        platformAds: pa,
+        other: ot,
+        total: bd + pa + ot,
+      });
+    });
+
+    if (items.length > 0) addRevenue(items);
+    return { success: items.length, errors };
   };
 
   return (
@@ -69,12 +102,19 @@ export default function RevenueTracker() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <CardTitle className="text-base">Revenue by Creator</CardTitle>
-            <Button variant="outline" size="sm" onClick={handleExport}>
-              <Download className="h-4 w-4 mr-2" />
-              Export CSV
-            </Button>
+            <div className="flex gap-2">
+              <CSVImportDialog
+                title="Import Revenue"
+                expectedHeaders={["Creator", "Month", "Brand Deals", "Platform Ads", "Other"]}
+                onImport={handleImport}
+              />
+              <Button variant="outline" size="sm" onClick={handleExport}>
+                <Download className="h-4 w-4 mr-2" />
+                Export CSV
+              </Button>
+            </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <div className="relative flex-1">
