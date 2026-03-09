@@ -12,6 +12,10 @@ interface DataContextType {
   addRevenue: (items: RevenueEntry[]) => Promise<void>;
   addBrandDeals: (items: BrandDeal[]) => Promise<void>;
   addContentMetrics: (items: ContentMetric[]) => Promise<void>;
+  addCreator: (item: Omit<Creator, "id">) => Promise<void>;
+  addRevenueEntry: (item: Omit<RevenueEntry, "id">) => Promise<void>;
+  addBrandDeal: (item: Omit<BrandDeal, "id">) => Promise<void>;
+  addContentMetric: (item: Omit<ContentMetric, "id">) => Promise<void>;
   updateCreator: (id: string, updates: Partial<Creator>) => Promise<void>;
   deleteCreator: (id: string) => Promise<void>;
   updateRevenue: (id: string, updates: Partial<RevenueEntry>) => Promise<void>;
@@ -71,6 +75,31 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const addContentMetrics = useCallback(async (items: ContentMetric[]) => {
     const rows = items.map((i) => ({ creator_name: i.creatorName, platform: i.platform, views: i.views, engagement_rate: i.engagementRate, posts: i.posts, month: i.month }));
     const { data } = await supabase.from("content_metrics").insert(rows).select();
+    if (data) setContentMetrics((prev) => [...prev, ...data.map(mapContentMetric)]);
+  }, []);
+
+  // --- Add Single ---
+  const addCreator = useCallback(async (item: Omit<Creator, "id">) => {
+    const row = { name: item.name, platform: item.platform, followers: item.followers, tier: item.tier, contract_status: item.contractStatus, monthly_revenue: item.monthlyRevenue, avatar: item.avatar };
+    const { data } = await supabase.from("creators").insert(row).select();
+    if (data) setCreators((prev) => [...prev, ...data.map(mapCreator)]);
+  }, []);
+
+  const addRevenueEntry = useCallback(async (item: Omit<RevenueEntry, "id">) => {
+    const row = { creator_id: item.creatorId, creator_name: item.creatorName, month: item.month, brand_deal: item.brandDeal, platform_ads: item.platformAds, other: item.other, total: item.total };
+    const { data } = await supabase.from("revenue_entries").insert(row).select();
+    if (data) setRevenueData((prev) => [...prev, ...data.map(mapRevenue)]);
+  }, []);
+
+  const addBrandDeal = useCallback(async (item: Omit<BrandDeal, "id">) => {
+    const row = { brand: item.brand, creator_name: item.creatorName, value: item.value, stage: item.stage, date: item.date };
+    const { data } = await supabase.from("brand_deals").insert(row).select();
+    if (data) setBrandDeals((prev) => [...prev, ...data.map(mapBrandDeal)]);
+  }, []);
+
+  const addContentMetric = useCallback(async (item: Omit<ContentMetric, "id">) => {
+    const row = { creator_name: item.creatorName, platform: item.platform, views: item.views, engagement_rate: item.engagementRate, posts: item.posts, month: item.month };
+    const { data } = await supabase.from("content_metrics").insert(row).select();
     if (data) setContentMetrics((prev) => [...prev, ...data.map(mapContentMetric)]);
   }, []);
 
@@ -147,6 +176,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     <DataContext.Provider value={{
       creators, revenueData, brandDeals, contentMetrics, loading,
       addCreators, addRevenue, addBrandDeals, addContentMetrics,
+      addCreator, addRevenueEntry, addBrandDeal, addContentMetric,
       updateCreator, deleteCreator, updateRevenue, deleteRevenue,
       updateBrandDeal, deleteBrandDeal, updateContentMetric, deleteContentMetric,
     }}>

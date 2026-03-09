@@ -12,6 +12,7 @@ import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
 import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
+import { AddRecordDialog } from "@/components/AddRecordDialog";
 import type { BrandDeal } from "@/data/mockData";
 
 const stages = ["Prospecting", "Pitched", "Negotiating", "Closed"] as const;
@@ -38,7 +39,7 @@ const dealFields: FieldConfig[] = [
 ];
 
 export default function BrandDeals() {
-  const { brandDeals, addBrandDeals, updateBrandDeal, deleteBrandDeal } = useData();
+  const { brandDeals, addBrandDeals, addBrandDeal, updateBrandDeal, deleteBrandDeal } = useData();
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
   const [creatorFilter, setCreatorFilter] = useState("all");
@@ -125,6 +126,14 @@ export default function BrandDeals() {
             <X className="h-4 w-4" />
           </Button>
         )}
+        <AddRecordDialog
+          fields={dealFields}
+          entityName="Brand Deal"
+          onCreate={async (data) => {
+            await addBrandDeal(data as Omit<BrandDeal, "id">);
+          }}
+          defaultValues={{ date: new Date().toISOString().split("T")[0], stage: "Prospecting" }}
+        />
         <CSVImportDialog title="Import Brand Deals" expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]} exampleRow={["Nike", "Alex Rivera", "25000", "Closed", "2026-02-15"]} templateName="brand-deals" onImport={handleImport} />
         <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
       </div>

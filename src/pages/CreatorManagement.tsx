@@ -11,6 +11,7 @@ import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
 import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
+import { AddRecordDialog } from "@/components/AddRecordDialog";
 import type { Creator } from "@/data/mockData";
 
 const platformColor: Record<string, string> = {
@@ -34,7 +35,7 @@ const creatorFields: FieldConfig[] = [
 ];
 
 export default function CreatorManagement() {
-  const { creators, addCreators, updateCreator, deleteCreator } = useData();
+  const { creators, addCreators, addCreator, updateCreator, deleteCreator } = useData();
   const [search, setSearch] = useState("");
   const [platformFilter, setPlatformFilter] = useState("all");
   const [tierFilter, setTierFilter] = useState("all");
@@ -84,6 +85,14 @@ export default function CreatorManagement() {
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <CardTitle className="text-base">All Creators</CardTitle>
           <div className="flex gap-2">
+            <AddRecordDialog
+              fields={creatorFields}
+              entityName="Creator"
+              onCreate={async (data) => {
+                const avatar = String(data.name).split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
+                await addCreator({ ...data, avatar } as Omit<Creator, "id">);
+              }}
+            />
             <CSVImportDialog title="Import Creators" expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]} exampleRow={["Alex Rivera", "YouTube", "1250000", "Macro", "Active", "18500"]} templateName="creators" onImport={handleImport} />
             <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>
           </div>
