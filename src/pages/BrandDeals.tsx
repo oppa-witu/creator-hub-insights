@@ -12,6 +12,7 @@ import { useData } from "@/context/DataContext";
 import { exportToCSV } from "@/lib/exportCSV";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
 import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActions";
+import { AddRecordDialog } from "@/components/AddRecordDialog";
 import type { BrandDeal } from "@/data/mockData";
 
 const stages = ["Prospecting", "Pitched", "Negotiating", "Closed"] as const;
