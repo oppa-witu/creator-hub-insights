@@ -9,6 +9,8 @@ import { toast } from "sonner";
 interface CSVImportDialogProps {
   title: string;
   expectedHeaders: string[];
+  exampleRow?: (string | number)[];
+  templateName?: string;
   onImport: (rows: string[][]) => { success: number; errors: string[] };
   children?: React.ReactNode;
 }
