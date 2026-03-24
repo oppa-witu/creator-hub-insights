@@ -81,7 +81,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       >
         <div className="flex h-16 items-center gap-2 px-6 border-b border-sidebar-border">
           <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-            <span className="text-primary-foreground font-bold text-sm">N</span>
+            <span className="text-primary-foreground font-bold text-sm">​N</span>
           </div>
           <span className="font-bold text-lg text-sidebar-foreground">Norang</span>
           <Button variant="ghost" size="icon" className="ml-auto lg:hidden" onClick={() => setSidebarOpen(false)}>
