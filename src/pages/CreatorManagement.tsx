@@ -77,6 +77,7 @@ export default function CreatorManagement() {
         contractStatus: validStatuses.includes(contractStatus) ? (contractStatus as Creator["contractStatus"]) : "Pending",
         monthlyRevenue: parseFloat(monthlyRevenue) || 0,
         avatar: name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase(),
+        team: "YouTube Long",
       });
     });
     if (items.length > 0) addCreators(items);
