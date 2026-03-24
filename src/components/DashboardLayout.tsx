@@ -27,13 +27,17 @@ import { useAuth } from "@/context/AuthContext";
 import { useEffect, useState as useStateHook } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-const navItems = [
+const baseNavItems = [
   { to: "/", icon: LayoutDashboard, label: "Overview" },
   { to: "/creators", icon: Users, label: "Creators" },
   { to: "/revenue", icon: DollarSign, label: "Revenue" },
   { to: "/deals", icon: Handshake, label: "Brand Deals" },
   { to: "/content", icon: BarChart3, label: "Content" },
   { to: "/tasks", icon: ListChecks, label: "Task List" },
+];
+
+const adminNavItems = [
+  { to: "/brand-pipeline", icon: Target, label: "Brand Pipeline" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
