@@ -2,6 +2,7 @@ import { Users, DollarSign, Eye, Handshake } from "lucide-react";
 import KPICard from "@/components/KPICard";
 import TaskSummaryBoard, { TaskItem } from "@/components/TaskSummaryBoard";
 import ThaiHolidayCalendar, { WorkScheduleEntry } from "@/components/ThaiHolidayCalendar";
+import KPIDashboardCharts from "@/components/KPIDashboardCharts";
 import { useData } from "@/context/DataContext";
 
 // Mock tasks – will be replaced with Supabase "tasks" table later
@@ -48,6 +49,9 @@ export default function Overview() {
         <KPICard icon={Eye} title="Views This Month" value={`${(totalViews / 1_000_000).toFixed(1)}M`} change="+8.7% MoM" changeType="positive" />
         <KPICard icon={Handshake} title="Active Deals" value={activeDeals.toString()} change="3 closing soon" changeType="neutral" />
       </div>
+
+      {/* KPI Analytics Dashboard */}
+      <KPIDashboardCharts creators={creators} brandDeals={brandDeals} contentMetrics={contentMetrics} />
 
       {/* Task Summary Board */}
       <TaskSummaryBoard tasks={mockTasks} />
