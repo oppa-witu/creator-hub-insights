@@ -43,9 +43,19 @@ const adminNavItems = [
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useStateHook(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "superadmin").then(({ data }) => {
+      setIsSuperAdmin((data?.length ?? 0) > 0);
+    });
+  }, [user]);
+
+  const navItems = [...baseNavItems, ...(isSuperAdmin ? adminNavItems : [])];
 
   const toggleDark = () => {
     setDark(!dark);
