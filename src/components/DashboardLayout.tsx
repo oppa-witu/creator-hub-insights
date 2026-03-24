@@ -6,6 +6,7 @@ import {
   DollarSign,
   Handshake,
   BarChart3,
+  ListChecks,
   Menu,
   X,
   Moon,
