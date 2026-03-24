@@ -1,9 +1,35 @@
 import { Users, DollarSign, Eye, Handshake } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import KPICard from "@/components/KPICard";
+import TaskSummaryBoard, { TaskItem } from "@/components/TaskSummaryBoard";
+import ThaiHolidayCalendar, { WorkScheduleEntry } from "@/components/ThaiHolidayCalendar";
 import { useData } from "@/context/DataContext";
-import { monthlyKPI } from "@/data/mockData";
+
+// Mock tasks – will be replaced with Supabase "tasks" table later
+const mockTasks: TaskItem[] = [
+  { id: "1", title: "Review Q2 contracts", assignee: "Somchai", priority: "high", column: "backlog" },
+  { id: "2", title: "Onboard new creator", assignee: "Nida", priority: "medium", column: "backlog" },
+  { id: "3", title: "Prepare brand pitch deck", assignee: "Ploy", priority: "high", column: "doing" },
+  { id: "4", title: "Update content calendar", assignee: "Somchai", priority: "low", column: "doing" },
+  { id: "5", title: "Finalize Nike deal", assignee: "Nida", priority: "high", column: "finish" },
+  { id: "6", title: "Send monthly report", assignee: "Ploy", priority: "medium", column: "finish" },
+  { id: "7", title: "Creator feedback review", assignee: "Somchai", priority: "low", column: "feedback" },
+];
+
+// Mock work schedule – will be replaced with Supabase "work_schedule" table later
+const mockSchedule: WorkScheduleEntry[] = [
+  { date: "2025-03-24", user_id: "u1", display_name: "Somchai K." },
+  { date: "2025-03-24", user_id: "u2", display_name: "Nida P." },
+  { date: "2025-03-25", user_id: "u1", display_name: "Somchai K." },
+  { date: "2025-03-25", user_id: "u3", display_name: "Ploy S." },
+  { date: "2025-03-26", user_id: "u2", display_name: "Nida P." },
+  { date: "2025-03-26", user_id: "u3", display_name: "Ploy S." },
+  { date: "2025-03-26", user_id: "u1", display_name: "Somchai K." },
+  { date: "2025-03-27", user_id: "u1", display_name: "Somchai K." },
+  { date: "2025-03-28", user_id: "u2", display_name: "Nida P." },
+  { date: "2026-03-24", user_id: "u1", display_name: "Somchai K." },
+  { date: "2026-03-24", user_id: "u2", display_name: "Nida P." },
+  { date: "2026-03-25", user_id: "u3", display_name: "Ploy S." },
+];
 
 export default function Overview() {
   const { creators, brandDeals, contentMetrics } = useData();
@@ -15,6 +41,7 @@ export default function Overview() {
 
   return (
     <div className="space-y-6">
+      {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <KPICard icon={Users} title="Total Creators" value={totalCreators.toString()} change="+2 this month" changeType="positive" />
         <KPICard icon={DollarSign} title="Monthly Revenue" value={`$${totalRevenue.toLocaleString()}`} change="+12.5% MoM" changeType="positive" />
@@ -22,66 +49,11 @@ export default function Overview() {
         <KPICard icon={Handshake} title="Active Deals" value={activeDeals.toString()} change="3 closing soon" changeType="neutral" />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Revenue Trend</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="h-72">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={monthlyKPI}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
-                  <XAxis dataKey="month" className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} />
-                  <YAxis className="text-xs" tick={{ fill: "hsl(var(--muted-foreground))" }} tickFormatter={(v) => `$${v / 1000}k`} />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "var(--radius)",
-                      color: "hsl(var(--card-foreground))",
-                    }}
-                    formatter={(value: number) => [`$${value.toLocaleString()}`, "Revenue"]}
-                  />
-                  <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2.5} dot={{ fill: "hsl(var(--primary))", r: 4 }} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Task Summary Board */}
+      <TaskSummaryBoard tasks={mockTasks} />
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent Brand Deals</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {brandDeals.slice(0, 5).map((deal) => (
-                <div key={deal.id} className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-card-foreground">{deal.brand}</p>
-                    <p className="text-xs text-muted-foreground">{deal.creatorName}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-card-foreground">${deal.value.toLocaleString()}</p>
-                    <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${
-                        deal.stage === "Closed"
-                          ? "bg-success/10 text-success"
-                          : deal.stage === "Negotiating"
-                          ? "bg-warning/10 text-warning"
-                          : "bg-accent text-accent-foreground"
-                      }`}
-                    >
-                      {deal.stage}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* Thai Holiday Calendar */}
+      <ThaiHolidayCalendar workSchedule={mockSchedule} />
     </div>
   );
 }
