@@ -14,31 +14,70 @@ export type Database = {
   }
   public: {
     Tables: {
+      audit_log: {
+        Row: {
+          action: string
+          created_at: string
+          details: Json | null
+          entity_id: string | null
+          entity_type: string | null
+          id: string
+          user_id: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          user_id: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          details?: Json | null
+          entity_id?: string | null
+          entity_type?: string | null
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       brand_deals: {
         Row: {
+          assigned_to: string | null
           brand: string
           created_at: string
           creator_name: string
           date: string
+          deadline: string | null
           id: string
+          notes: string | null
           stage: string
           value: number
         }
         Insert: {
+          assigned_to?: string | null
           brand: string
           created_at?: string
           creator_name: string
           date: string
+          deadline?: string | null
           id?: string
+          notes?: string | null
           stage: string
           value?: number
         }
         Update: {
+          assigned_to?: string | null
           brand?: string
           created_at?: string
           creator_name?: string
           date?: string
+          deadline?: string | null
           id?: string
+          notes?: string | null
           stage?: string
           value?: number
         }
@@ -185,6 +224,7 @@ export type Database = {
           monthly_revenue: number
           name: string
           platform: string
+          team: string
           tier: string
         }
         Insert: {
@@ -196,6 +236,7 @@ export type Database = {
           monthly_revenue?: number
           name: string
           platform: string
+          team?: string
           tier: string
         }
         Update: {
@@ -207,6 +248,7 @@ export type Database = {
           monthly_revenue?: number
           name?: string
           platform?: string
+          team?: string
           tier?: string
         }
         Relationships: []
