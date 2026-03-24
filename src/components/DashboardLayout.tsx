@@ -7,6 +7,7 @@ import {
   Handshake,
   BarChart3,
   ListChecks,
+  Target,
   Menu,
   X,
   Moon,
@@ -23,6 +24,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/AuthContext";
+import { useEffect, useState as useStateHook } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 const navItems = [
   { to: "/", icon: LayoutDashboard, label: "Overview" },
