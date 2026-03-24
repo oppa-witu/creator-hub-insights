@@ -44,14 +44,14 @@ export interface ContentMetric {
 }
 
 export const creators: Creator[] = [
-  { id: "1", name: "Alex Rivera", platform: "YouTube", followers: 1250000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 18500, avatar: "AR" },
-  { id: "2", name: "Mia Chen", platform: "TikTok", followers: 890000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 12300, avatar: "MC" },
-  { id: "3", name: "Jake Thompson", platform: "Instagram", followers: 45000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 3200, avatar: "JT" },
-  { id: "4", name: "Sofia Martinez", platform: "YouTube", followers: 320000, tier: "Macro", contractStatus: "Pending", monthlyRevenue: 8900, avatar: "SM" },
-  { id: "5", name: "Liam Park", platform: "TikTok", followers: 5200, tier: "Nano", contractStatus: "Active", monthlyRevenue: 850, avatar: "LP" },
-  { id: "6", name: "Emma Wilson", platform: "Instagram", followers: 78000, tier: "Micro", contractStatus: "Expired", monthlyRevenue: 0, avatar: "EW" },
-  { id: "7", name: "Noah Davis", platform: "YouTube", followers: 2100000, tier: "Mega", contractStatus: "Active", monthlyRevenue: 32000, avatar: "ND" },
-  { id: "8", name: "Olivia Brown", platform: "TikTok", followers: 150000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 5400, avatar: "OB" },
+  { id: "1", name: "Alex Rivera", platform: "YouTube", followers: 1250000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 18500, avatar: "AR", team: "YouTube Long" },
+  { id: "2", name: "Mia Chen", platform: "TikTok", followers: 890000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 12300, avatar: "MC", team: "TikTok" },
+  { id: "3", name: "Jake Thompson", platform: "Instagram", followers: 45000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 3200, avatar: "JT", team: "Facebook" },
+  { id: "4", name: "Sofia Martinez", platform: "YouTube", followers: 320000, tier: "Macro", contractStatus: "Pending", monthlyRevenue: 8900, avatar: "SM", team: "YouTube Short" },
+  { id: "5", name: "Liam Park", platform: "TikTok", followers: 5200, tier: "Nano", contractStatus: "Active", monthlyRevenue: 850, avatar: "LP", team: "TikTok" },
+  { id: "6", name: "Emma Wilson", platform: "Instagram", followers: 78000, tier: "Micro", contractStatus: "Expired", monthlyRevenue: 0, avatar: "EW", team: "Shopee Reel" },
+  { id: "7", name: "Noah Davis", platform: "YouTube", followers: 2100000, tier: "Mega", contractStatus: "Active", monthlyRevenue: 32000, avatar: "ND", team: "YouTube Long" },
+  { id: "8", name: "Olivia Brown", platform: "TikTok", followers: 150000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 5400, avatar: "OB", team: "Shopee Reel" },
 ];
 
 export const revenueData: RevenueEntry[] = [
