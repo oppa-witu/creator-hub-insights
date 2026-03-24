@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import DashboardLayout from "@/components/DashboardLayout";
 import Overview from "@/pages/Overview";
 import CreatorManagement from "@/pages/CreatorManagement";
+import AdminPanel from "@/pages/AdminPanel";
 import RevenueTracker from "@/pages/RevenueTracker";
 import BrandDeals from "@/pages/BrandDeals";
 import ContentPerformance from "@/pages/ContentPerformance";
