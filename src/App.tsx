@@ -16,6 +16,7 @@ import Auth from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import ProfileSettings from "@/pages/ProfileSettings";
 import TaskList from "@/pages/TaskList";
+import BrandPipeline from "@/pages/BrandPipeline";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
