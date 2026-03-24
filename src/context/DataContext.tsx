@@ -113,6 +113,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (updates.contractStatus !== undefined) dbUpdates.contract_status = updates.contractStatus;
     if (updates.monthlyRevenue !== undefined) dbUpdates.monthly_revenue = updates.monthlyRevenue;
     if (updates.avatar !== undefined) dbUpdates.avatar = updates.avatar;
+    if (updates.team !== undefined) dbUpdates.team = updates.team;
     const { error } = await supabase.from("creators").update(dbUpdates).eq("id", id);
     if (!error) setCreators((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
   }, []);
