@@ -199,7 +199,7 @@ function mapRevenue(row: any): RevenueEntry {
   return { id: row.id, creatorId: row.creator_id, creatorName: row.creator_name, month: row.month, brandDeal: Number(row.brand_deal), platformAds: Number(row.platform_ads), other: Number(row.other), total: Number(row.total) };
 }
 function mapBrandDeal(row: any): BrandDeal {
-  return { id: row.id, brand: row.brand, creatorName: row.creator_name, value: Number(row.value), stage: row.stage, date: row.date };
+  return { id: row.id, brand: row.brand, creatorName: row.creator_name, value: Number(row.value), stage: row.stage, date: row.date, assignedTo: row.assigned_to, notes: row.notes || "", deadline: row.deadline };
 }
 function mapContentMetric(row: any): ContentMetric {
   return { id: row.id, creatorName: row.creator_name, platform: row.platform, views: Number(row.views), engagementRate: Number(row.engagement_rate), posts: Number(row.posts), month: row.month };

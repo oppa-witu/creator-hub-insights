@@ -66,14 +66,14 @@ export const revenueData: RevenueEntry[] = [
 ];
 
 export const brandDeals: BrandDeal[] = [
-  { id: "1", brand: "Nike", creatorName: "Alex Rivera", value: 25000, stage: "Closed", date: "2026-02-15" },
-  { id: "2", brand: "Samsung", creatorName: "Noah Davis", value: 40000, stage: "Negotiating", date: "2026-03-01" },
-  { id: "3", brand: "Spotify", creatorName: "Mia Chen", value: 12000, stage: "Pitched", date: "2026-03-03" },
-  { id: "4", brand: "Adobe", creatorName: "Sofia Martinez", value: 8000, stage: "Prospecting", date: "2026-03-05" },
-  { id: "5", brand: "Red Bull", creatorName: "Alex Rivera", value: 30000, stage: "Negotiating", date: "2026-02-28" },
-  { id: "6", brand: "Sephora", creatorName: "Olivia Brown", value: 5000, stage: "Pitched", date: "2026-03-02" },
-  { id: "7", brand: "Apple", creatorName: "Noah Davis", value: 50000, stage: "Prospecting", date: "2026-03-04" },
-  { id: "8", brand: "Coca-Cola", creatorName: "Mia Chen", value: 18000, stage: "Closed", date: "2026-01-20" },
+  { id: "1", brand: "Nike", creatorName: "Alex Rivera", value: 25000, stage: "Closed Deal", date: "2026-02-15" },
+  { id: "2", brand: "Samsung", creatorName: "Noah Davis", value: 40000, stage: "Negotiation", date: "2026-03-01" },
+  { id: "3", brand: "Spotify", creatorName: "Mia Chen", value: 12000, stage: "Contacted", date: "2026-03-03" },
+  { id: "4", brand: "Adobe", creatorName: "Sofia Martinez", value: 8000, stage: "Lead", date: "2026-03-05" },
+  { id: "5", brand: "Red Bull", creatorName: "Alex Rivera", value: 30000, stage: "Negotiation", date: "2026-02-28" },
+  { id: "6", brand: "Sephora", creatorName: "Olivia Brown", value: 5000, stage: "Contacted", date: "2026-03-02" },
+  { id: "7", brand: "Apple", creatorName: "Noah Davis", value: 50000, stage: "Lead", date: "2026-03-04" },
+  { id: "8", brand: "Coca-Cola", creatorName: "Mia Chen", value: 18000, stage: "Closed Deal", date: "2026-01-20" },
 ];
 
 export const contentMetrics: ContentMetric[] = [
