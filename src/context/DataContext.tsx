@@ -55,7 +55,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // --- Add ---
   const addCreators = useCallback(async (items: Creator[]) => {
-    const rows = items.map((i) => ({ name: i.name, platform: i.platform, followers: i.followers, tier: i.tier, contract_status: i.contractStatus, monthly_revenue: i.monthlyRevenue, avatar: i.avatar }));
+    const rows = items.map((i) => ({ name: i.name, platform: i.platform, followers: i.followers, tier: i.tier, contract_status: i.contractStatus, monthly_revenue: i.monthlyRevenue, avatar: i.avatar, team: i.team }));
     const { data } = await supabase.from("creators").insert(rows).select();
     if (data) setCreators((prev) => [...prev, ...data.map(mapCreator)]);
   }, []);
