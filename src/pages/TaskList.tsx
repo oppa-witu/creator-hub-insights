@@ -17,7 +17,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useDroppable } from "@dnd-kit/core";
-import { Plus, GripVertical, Trash2, MoreHorizontal } from "lucide-react";
+import { Plus, GripVertical, Trash2, Calendar, AlignLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -30,6 +30,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
+import TaskDetailModal from "@/components/TaskDetailModal";
 
 interface Task {
   id: string;
@@ -39,6 +40,7 @@ interface Task {
   assigned_to: string | null;
   color_tag: string;
   created_by: string;
+  due_date: string | null;
 }
 
 interface Profile {
@@ -78,16 +80,33 @@ function getTagInfo(tag: string) {
   return COLOR_TAGS.find((t) => t.key === tag) || COLOR_TAGS[1];
 }
 
-// --- Sortable Task Card (Trello style) ---
+function formatDueDate(d: string) {
+  const date = new Date(d);
+  const now = new Date();
+  const diff = date.getTime() - new Date(now.toDateString()).getTime();
+  const days = Math.floor(diff / 86400000);
+  if (days < 0) return { text: "Overdue", className: "bg-destructive/10 text-destructive" };
+  if (days === 0) return { text: "Today", className: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" };
+  if (days <= 2) return { text: `${days}d`, className: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400" };
+  return {
+    text: date.toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+    className: "bg-muted text-muted-foreground",
+  };
+}
+
+// --- Sortable Task Card ---
 function SortableTaskCard({
   task,
   profiles,
+  isSuperAdmin,
   onDelete,
+  onClick,
 }: {
   task: Task;
   profiles: Profile[];
   isSuperAdmin: boolean;
   onDelete: (id: string) => void;
+  onClick: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
   const style = {
@@ -97,21 +116,29 @@ function SortableTaskCard({
   };
   const tagInfo = getTagInfo(task.color_tag);
   const assignee = profiles.find((p) => p.user_id === task.assigned_to);
+  const due = task.due_date ? formatDueDate(task.due_date) : null;
 
   return (
     <div
       ref={setNodeRef}
       style={style}
       className="group rounded-lg bg-card border border-border/60 shadow-sm hover:shadow-md hover:border-border transition-all duration-200 cursor-pointer"
+      onClick={onClick}
     >
-      {/* Color tag strip */}
-      <div className={`h-1 rounded-t-lg ${tagInfo.color}`} />
-      <div className="p-3 space-y-2">
+      {/* Color labels as pills at top */}
+      <div className="px-3 pt-2.5 pb-0 flex items-center gap-1.5">
+        <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full text-white ${tagInfo.color}`}>
+          {tagInfo.label}
+        </span>
+      </div>
+
+      <div className="p-3 pt-2 space-y-2">
         <div className="flex items-start gap-2">
           <button
             {...attributes}
             {...listeners}
             className="mt-0.5 cursor-grab active:cursor-grabbing touch-none text-muted-foreground/30 hover:text-muted-foreground/70 transition-colors"
+            onClick={(e) => e.stopPropagation()}
           >
             <GripVertical className="h-4 w-4" />
           </button>
@@ -125,15 +152,25 @@ function SortableTaskCard({
             variant="ghost"
             size="icon"
             className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity"
-            onClick={() => onDelete(task.id)}
+            onClick={(e) => { e.stopPropagation(); onDelete(task.id); }}
           >
             <Trash2 className="h-3.5 w-3.5" />
           </Button>
         </div>
+
+        {/* Footer: icons + avatar */}
         <div className="flex items-center justify-between pl-6">
-          <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full text-white ${tagInfo.color}`}>
-            {tagInfo.label}
-          </span>
+          <div className="flex items-center gap-2">
+            {task.description && (
+              <span title="Has description"><AlignLeft className="h-3.5 w-3.5 text-muted-foreground/50" /></span>
+            )}
+            {due && (
+              <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${due.className}`}>
+                <Calendar className="h-3 w-3" />
+                {due.text}
+              </span>
+            )}
+          </div>
           {assignee && (
             <span
               className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold ring-2 ring-card"
@@ -148,19 +185,26 @@ function SortableTaskCard({
   );
 }
 
-// --- Task Card Overlay (drag ghost) ---
+// --- Drag Overlay ---
 function TaskCardOverlay({ task, profiles }: { task: Task; profiles: Profile[] }) {
   const tagInfo = getTagInfo(task.color_tag);
   const assignee = profiles.find((p) => p.user_id === task.assigned_to);
   return (
     <div className="rounded-lg bg-card border border-primary/30 shadow-xl w-64 rotate-[3deg] scale-105">
-      <div className={`h-1 rounded-t-lg ${tagInfo.color}`} />
-      <div className="p-3 space-y-2">
+      <div className="px-3 pt-2.5 pb-0">
+        <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full text-white ${tagInfo.color}`}>
+          {tagInfo.label}
+        </span>
+      </div>
+      <div className="p-3 pt-2 space-y-2">
         <p className="text-sm font-medium text-card-foreground">{task.title}</p>
         <div className="flex items-center justify-between">
-          <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full text-white ${tagInfo.color}`}>
-            {tagInfo.label}
-          </span>
+          {task.due_date && (
+            <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <Calendar className="h-3 w-3" />
+              {new Date(task.due_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+            </span>
+          )}
           {assignee && (
             <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold">
               {getInitials(assignee.display_name)}
@@ -172,7 +216,7 @@ function TaskCardOverlay({ task, profiles }: { task: Task; profiles: Profile[] }
   );
 }
 
-// --- Droppable Column (Trello style) ---
+// --- Droppable Column ---
 function DroppableColumn({
   column,
   tasks,
@@ -181,6 +225,7 @@ function DroppableColumn({
   userId,
   onAdd,
   onDelete,
+  onCardClick,
 }: {
   column: (typeof COLUMNS)[number];
   tasks: Task[];
@@ -189,6 +234,7 @@ function DroppableColumn({
   userId: string;
   onAdd: (status: string, title: string, colorTag: string, assignedTo: string | null) => void;
   onDelete: (id: string) => void;
+  onCardClick: (task: Task) => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.key });
   const [showForm, setShowForm] = useState(false);
@@ -212,7 +258,6 @@ function DroppableColumn({
         isOver ? "ring-2 ring-primary/40 shadow-lg" : ""
       }`}
     >
-      {/* Column header */}
       <div className={`flex items-center justify-between px-3 py-2.5 rounded-t-xl ${colors.header}`}>
         <div className="flex items-center gap-2">
           <h3 className="text-sm font-bold text-card-foreground tracking-wide">{column.label}</h3>
@@ -230,7 +275,6 @@ function DroppableColumn({
         </Button>
       </div>
 
-      {/* Cards area */}
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
         <div ref={setNodeRef} className="flex-1 overflow-y-auto px-2 py-2 space-y-2 min-h-[80px]">
           {showForm && (
@@ -248,7 +292,7 @@ function DroppableColumn({
                   <button
                     key={t.key}
                     onClick={() => setNewTag(t.key)}
-                    className={`h-6 px-2 rounded text-[10px] font-medium text-white transition-all ${t.color} ${
+                    className={`h-6 px-2 rounded-full text-[10px] font-medium text-white transition-all ${t.color} ${
                       newTag === t.key ? "ring-2 ring-offset-1 ring-foreground/30 scale-105" : "opacity-60 hover:opacity-90"
                     }`}
                   >
@@ -271,18 +315,21 @@ function DroppableColumn({
                 </Select>
               )}
               <div className="flex items-center gap-2">
-                <Button size="sm" className="h-8 text-xs px-4 rounded-lg" onClick={handleAdd}>
-                  Add card
-                </Button>
-                <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setShowForm(false)}>
-                  ✕
-                </Button>
+                <Button size="sm" className="h-8 text-xs px-4 rounded-lg" onClick={handleAdd}>Add card</Button>
+                <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setShowForm(false)}>✕</Button>
               </div>
             </div>
           )}
 
           {tasks.map((task) => (
-            <SortableTaskCard key={task.id} task={task} profiles={profiles} isSuperAdmin={isSuperAdmin} onDelete={onDelete} />
+            <SortableTaskCard
+              key={task.id}
+              task={task}
+              profiles={profiles}
+              isSuperAdmin={isSuperAdmin}
+              onDelete={onDelete}
+              onClick={() => onCardClick(task)}
+            />
           ))}
 
           {tasks.length === 0 && !showForm && (
@@ -296,7 +343,6 @@ function DroppableColumn({
         </div>
       </SortableContext>
 
-      {/* Bottom add button */}
       {!showForm && tasks.length > 0 && (
         <button
           onClick={() => setShowForm(true)}
@@ -318,6 +364,7 @@ export default function TaskList() {
   const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -352,6 +399,13 @@ export default function TaskList() {
     if (data) setTasks((prev) => [...prev, data as Task]);
     toast.success("Task added");
   }, [user]);
+
+  const handleUpdate = useCallback(async (id: string, updates: Partial<Task>) => {
+    const { error } = await supabase.from("tasks").update(updates).eq("id", id);
+    if (error) { toast.error("Failed to update task"); return; }
+    setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, ...updates } : t)));
+    toast.success("Task updated");
+  }, []);
 
   const handleDelete = useCallback(async (id: string) => {
     const { error } = await supabase.from("tasks").delete().eq("id", id);
@@ -420,7 +474,6 @@ export default function TaskList() {
 
   return (
     <div className="space-y-6 h-full">
-      {/* Board header */}
       <div className="flex items-center justify-between">
         <h1 className="text-lg font-bold text-foreground">Task Board</h1>
       </div>
@@ -428,7 +481,7 @@ export default function TaskList() {
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         {isSuperAdmin && groupedByUser ? (
           Object.entries(groupedByUser).length === 0 ? (
-            <BoardRow tasks={[]} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
+            <BoardRow tasks={[]} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} onCardClick={setSelectedTask} />
           ) : (
             <div className="space-y-8">
               {Object.entries(groupedByUser).map(([uid, userTasks]) => {
@@ -444,20 +497,32 @@ export default function TaskList() {
                         <p className="text-xs text-muted-foreground">{userTasks.length} tasks</p>
                       </div>
                     </div>
-                    <BoardRow tasks={userTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
+                    <BoardRow tasks={userTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} onCardClick={setSelectedTask} />
                   </div>
                 );
               })}
             </div>
           )
         ) : (
-          <BoardRow tasks={myTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
+          <BoardRow tasks={myTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} onCardClick={setSelectedTask} />
         )}
 
         <DragOverlay dropAnimation={{ duration: 200, easing: "cubic-bezier(0.2,0,0,1)" }}>
           {activeTask && <TaskCardOverlay task={activeTask} profiles={profiles} />}
         </DragOverlay>
       </DndContext>
+
+      {selectedTask && (
+        <TaskDetailModal
+          task={selectedTask}
+          open={!!selectedTask}
+          onOpenChange={(open) => { if (!open) setSelectedTask(null); }}
+          profiles={profiles}
+          isSuperAdmin={isSuperAdmin}
+          onUpdate={handleUpdate}
+          onDelete={handleDelete}
+        />
+      )}
     </div>
   );
 }
@@ -469,6 +534,7 @@ function BoardRow({
   userId,
   onAdd,
   onDelete,
+  onCardClick,
 }: {
   tasks: Task[];
   profiles: Profile[];
@@ -476,6 +542,7 @@ function BoardRow({
   userId: string;
   onAdd: (status: string, title: string, colorTag: string, assignedTo: string | null) => void;
   onDelete: (id: string) => void;
+  onCardClick: (task: Task) => void;
 }) {
   return (
     <div className="flex gap-3 overflow-x-auto pb-4 -mx-2 px-2 snap-x">
@@ -489,6 +556,7 @@ function BoardRow({
           userId={userId}
           onAdd={onAdd}
           onDelete={onDelete}
+          onCardClick={onCardClick}
         />
       ))}
     </div>
