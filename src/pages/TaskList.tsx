@@ -162,7 +162,7 @@ function SortableTaskCard({
         <div className="flex items-center justify-between pl-6">
           <div className="flex items-center gap-2">
             {task.description && (
-              <AlignLeft className="h-3.5 w-3.5 text-muted-foreground/50" title="Has description" />
+              <span title="Has description"><AlignLeft className="h-3.5 w-3.5 text-muted-foreground/50" /></span>
             )}
             {due && (
               <span className={`inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded ${due.className}`}>
