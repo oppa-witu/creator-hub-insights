@@ -15,6 +15,7 @@ import ContentPerformance from "@/pages/ContentPerformance";
 import Auth from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import ProfileSettings from "@/pages/ProfileSettings";
+import TaskList from "@/pages/TaskList";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
