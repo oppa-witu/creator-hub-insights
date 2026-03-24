@@ -55,7 +55,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // --- Add ---
   const addCreators = useCallback(async (items: Creator[]) => {
-    const rows = items.map((i) => ({ name: i.name, platform: i.platform, followers: i.followers, tier: i.tier, contract_status: i.contractStatus, monthly_revenue: i.monthlyRevenue, avatar: i.avatar }));
+    const rows = items.map((i) => ({ name: i.name, platform: i.platform, followers: i.followers, tier: i.tier, contract_status: i.contractStatus, monthly_revenue: i.monthlyRevenue, avatar: i.avatar, team: i.team }));
     const { data } = await supabase.from("creators").insert(rows).select();
     if (data) setCreators((prev) => [...prev, ...data.map(mapCreator)]);
   }, []);
@@ -80,7 +80,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   // --- Add Single ---
   const addCreator = useCallback(async (item: Omit<Creator, "id">) => {
-    const row = { name: item.name, platform: item.platform, followers: item.followers, tier: item.tier, contract_status: item.contractStatus, monthly_revenue: item.monthlyRevenue, avatar: item.avatar };
+    const row = { name: item.name, platform: item.platform, followers: item.followers, tier: item.tier, contract_status: item.contractStatus, monthly_revenue: item.monthlyRevenue, avatar: item.avatar, team: item.team };
     const { data } = await supabase.from("creators").insert(row).select();
     if (data) setCreators((prev) => [...prev, ...data.map(mapCreator)]);
   }, []);
@@ -113,6 +113,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (updates.contractStatus !== undefined) dbUpdates.contract_status = updates.contractStatus;
     if (updates.monthlyRevenue !== undefined) dbUpdates.monthly_revenue = updates.monthlyRevenue;
     if (updates.avatar !== undefined) dbUpdates.avatar = updates.avatar;
+    if (updates.team !== undefined) dbUpdates.team = updates.team;
     const { error } = await supabase.from("creators").update(dbUpdates).eq("id", id);
     if (!error) setCreators((prev) => prev.map((c) => (c.id === id ? { ...c, ...updates } : c)));
   }, []);
@@ -192,13 +193,13 @@ export function useData() {
 }
 
 function mapCreator(row: any): Creator {
-  return { id: row.id, name: row.name, platform: row.platform, followers: Number(row.followers), tier: row.tier, contractStatus: row.contract_status, monthlyRevenue: Number(row.monthly_revenue), avatar: row.avatar };
+  return { id: row.id, name: row.name, platform: row.platform, followers: Number(row.followers), tier: row.tier, contractStatus: row.contract_status, monthlyRevenue: Number(row.monthly_revenue), avatar: row.avatar, team: row.team || "YouTube Long" };
 }
 function mapRevenue(row: any): RevenueEntry {
   return { id: row.id, creatorId: row.creator_id, creatorName: row.creator_name, month: row.month, brandDeal: Number(row.brand_deal), platformAds: Number(row.platform_ads), other: Number(row.other), total: Number(row.total) };
 }
 function mapBrandDeal(row: any): BrandDeal {
-  return { id: row.id, brand: row.brand, creatorName: row.creator_name, value: Number(row.value), stage: row.stage, date: row.date };
+  return { id: row.id, brand: row.brand, creatorName: row.creator_name, value: Number(row.value), stage: row.stage, date: row.date, assignedTo: row.assigned_to, notes: row.notes || "", deadline: row.deadline };
 }
 function mapContentMetric(row: any): ContentMetric {
   return { id: row.id, creatorName: row.creator_name, platform: row.platform, views: Number(row.views), engagementRate: Number(row.engagement_rate), posts: Number(row.posts), month: row.month };

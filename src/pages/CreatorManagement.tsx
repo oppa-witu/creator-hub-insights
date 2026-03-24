@@ -26,11 +26,14 @@ const statusColor: Record<string, string> = {
   Pending: "bg-warning/10 text-warning",
 };
 
+const TEAMS = ["YouTube Long", "YouTube Short", "TikTok", "Facebook", "Shopee Reel"];
+
 const creatorFields: FieldConfig[] = [
   { key: "name", label: "Name", type: "text" },
   { key: "platform", label: "Platform", type: "select", options: ["YouTube", "TikTok", "Instagram"] },
   { key: "followers", label: "Followers", type: "number" },
   { key: "tier", label: "Tier", type: "select", options: ["Nano", "Micro", "Macro", "Mega"] },
+  { key: "team", label: "Team", type: "select", options: TEAMS },
   { key: "contractStatus", label: "Contract Status", type: "select", options: ["Active", "Expired", "Pending"] },
   { key: "monthlyRevenue", label: "Monthly Revenue", type: "number" },
 ];
@@ -74,6 +77,7 @@ export default function CreatorManagement() {
         contractStatus: validStatuses.includes(contractStatus) ? (contractStatus as Creator["contractStatus"]) : "Pending",
         monthlyRevenue: parseFloat(monthlyRevenue) || 0,
         avatar: name.split(" ").map((n) => n[0]).join("").slice(0, 2).toUpperCase(),
+        team: "YouTube Long",
       });
     });
     if (items.length > 0) addCreators(items);
@@ -84,14 +88,14 @@ export default function CreatorManagement() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <CardTitle className="text-base">All Creators</CardTitle>
+          <CardTitle className="text-base">Editor Team</CardTitle>
           <div className="flex gap-2">
             <AddRecordDialog
               fields={creatorFields}
               entityName="Creator"
               onCreate={async (data) => {
                 const avatar = String(data.name).split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
-                await addCreator({ ...data, avatar } as Omit<Creator, "id">);
+                await addCreator({ ...data, avatar, team: data.team || "YouTube Long" } as Omit<Creator, "id">);
               }}
             />
             <CSVImportDialog title="Import Creators" expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]} exampleRow={["Alex Rivera", "YouTube", "1250000", "Macro", "Active", "18500"]} templateName="creators" onImport={handleImport} />
@@ -137,7 +141,8 @@ export default function CreatorManagement() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Creator</TableHead>
+              <TableHead>Editor</TableHead>
+              <TableHead>Team</TableHead>
               <TableHead>Platform</TableHead>
               <TableHead className="text-right">Followers</TableHead>
               <TableHead>Tier</TableHead>
@@ -148,7 +153,7 @@ export default function CreatorManagement() {
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No creators found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No editors found</TableCell></TableRow>
             ) : (
               filtered.map((c) => (
                 <TableRow key={c.id}>
@@ -166,6 +171,15 @@ export default function CreatorManagement() {
                         }}
                       />
                     </div>
+                  </TableCell>
+                  <TableCell>
+                    <InlineEditCell
+                      value={c.team}
+                      type="select"
+                      options={TEAMS}
+                      className="text-sm text-muted-foreground"
+                      onSave={async (v) => await updateCreator(c.id, { team: String(v) })}
+                    />
                   </TableCell>
                   <TableCell>
                     <InlineEditCell

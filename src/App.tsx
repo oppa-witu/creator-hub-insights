@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import DashboardLayout from "@/components/DashboardLayout";
 import Overview from "@/pages/Overview";
 import CreatorManagement from "@/pages/CreatorManagement";
+import AdminPanel from "@/pages/AdminPanel";
 import RevenueTracker from "@/pages/RevenueTracker";
 import BrandDeals from "@/pages/BrandDeals";
 import ContentPerformance from "@/pages/ContentPerformance";
@@ -46,6 +47,7 @@ const App = () => (
                         <Route path="/tasks" element={<TaskList />} />
                         <Route path="/brand-pipeline" element={<BrandPipeline />} />
                         <Route path="/profile" element={<ProfileSettings />} />
+                        <Route path="/admin" element={<AdminPanel />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </DashboardLayout>

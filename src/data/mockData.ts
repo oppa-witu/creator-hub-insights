@@ -7,6 +7,7 @@ export interface Creator {
   contractStatus: "Active" | "Expired" | "Pending";
   monthlyRevenue: number;
   avatar: string;
+  team: string;
 }
 
 export interface RevenueEntry {
@@ -25,8 +26,11 @@ export interface BrandDeal {
   brand: string;
   creatorName: string;
   value: number;
-  stage: "Prospecting" | "Pitched" | "Negotiating" | "Closed";
+  stage: "Lead" | "Contacted" | "Negotiation" | "Closed Deal" | "Completed";
   date: string;
+  assignedTo?: string | null;
+  notes?: string;
+  deadline?: string | null;
 }
 
 export interface ContentMetric {
@@ -40,14 +44,14 @@ export interface ContentMetric {
 }
 
 export const creators: Creator[] = [
-  { id: "1", name: "Alex Rivera", platform: "YouTube", followers: 1250000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 18500, avatar: "AR" },
-  { id: "2", name: "Mia Chen", platform: "TikTok", followers: 890000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 12300, avatar: "MC" },
-  { id: "3", name: "Jake Thompson", platform: "Instagram", followers: 45000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 3200, avatar: "JT" },
-  { id: "4", name: "Sofia Martinez", platform: "YouTube", followers: 320000, tier: "Macro", contractStatus: "Pending", monthlyRevenue: 8900, avatar: "SM" },
-  { id: "5", name: "Liam Park", platform: "TikTok", followers: 5200, tier: "Nano", contractStatus: "Active", monthlyRevenue: 850, avatar: "LP" },
-  { id: "6", name: "Emma Wilson", platform: "Instagram", followers: 78000, tier: "Micro", contractStatus: "Expired", monthlyRevenue: 0, avatar: "EW" },
-  { id: "7", name: "Noah Davis", platform: "YouTube", followers: 2100000, tier: "Mega", contractStatus: "Active", monthlyRevenue: 32000, avatar: "ND" },
-  { id: "8", name: "Olivia Brown", platform: "TikTok", followers: 150000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 5400, avatar: "OB" },
+  { id: "1", name: "Alex Rivera", platform: "YouTube", followers: 1250000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 18500, avatar: "AR", team: "YouTube Long" },
+  { id: "2", name: "Mia Chen", platform: "TikTok", followers: 890000, tier: "Macro", contractStatus: "Active", monthlyRevenue: 12300, avatar: "MC", team: "TikTok" },
+  { id: "3", name: "Jake Thompson", platform: "Instagram", followers: 45000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 3200, avatar: "JT", team: "Facebook" },
+  { id: "4", name: "Sofia Martinez", platform: "YouTube", followers: 320000, tier: "Macro", contractStatus: "Pending", monthlyRevenue: 8900, avatar: "SM", team: "YouTube Short" },
+  { id: "5", name: "Liam Park", platform: "TikTok", followers: 5200, tier: "Nano", contractStatus: "Active", monthlyRevenue: 850, avatar: "LP", team: "TikTok" },
+  { id: "6", name: "Emma Wilson", platform: "Instagram", followers: 78000, tier: "Micro", contractStatus: "Expired", monthlyRevenue: 0, avatar: "EW", team: "Shopee Reel" },
+  { id: "7", name: "Noah Davis", platform: "YouTube", followers: 2100000, tier: "Mega", contractStatus: "Active", monthlyRevenue: 32000, avatar: "ND", team: "YouTube Long" },
+  { id: "8", name: "Olivia Brown", platform: "TikTok", followers: 150000, tier: "Micro", contractStatus: "Active", monthlyRevenue: 5400, avatar: "OB", team: "Shopee Reel" },
 ];
 
 export const revenueData: RevenueEntry[] = [
@@ -62,14 +66,14 @@ export const revenueData: RevenueEntry[] = [
 ];
 
 export const brandDeals: BrandDeal[] = [
-  { id: "1", brand: "Nike", creatorName: "Alex Rivera", value: 25000, stage: "Closed", date: "2026-02-15" },
-  { id: "2", brand: "Samsung", creatorName: "Noah Davis", value: 40000, stage: "Negotiating", date: "2026-03-01" },
-  { id: "3", brand: "Spotify", creatorName: "Mia Chen", value: 12000, stage: "Pitched", date: "2026-03-03" },
-  { id: "4", brand: "Adobe", creatorName: "Sofia Martinez", value: 8000, stage: "Prospecting", date: "2026-03-05" },
-  { id: "5", brand: "Red Bull", creatorName: "Alex Rivera", value: 30000, stage: "Negotiating", date: "2026-02-28" },
-  { id: "6", brand: "Sephora", creatorName: "Olivia Brown", value: 5000, stage: "Pitched", date: "2026-03-02" },
-  { id: "7", brand: "Apple", creatorName: "Noah Davis", value: 50000, stage: "Prospecting", date: "2026-03-04" },
-  { id: "8", brand: "Coca-Cola", creatorName: "Mia Chen", value: 18000, stage: "Closed", date: "2026-01-20" },
+  { id: "1", brand: "Nike", creatorName: "Alex Rivera", value: 25000, stage: "Closed Deal", date: "2026-02-15" },
+  { id: "2", brand: "Samsung", creatorName: "Noah Davis", value: 40000, stage: "Negotiation", date: "2026-03-01" },
+  { id: "3", brand: "Spotify", creatorName: "Mia Chen", value: 12000, stage: "Contacted", date: "2026-03-03" },
+  { id: "4", brand: "Adobe", creatorName: "Sofia Martinez", value: 8000, stage: "Lead", date: "2026-03-05" },
+  { id: "5", brand: "Red Bull", creatorName: "Alex Rivera", value: 30000, stage: "Negotiation", date: "2026-02-28" },
+  { id: "6", brand: "Sephora", creatorName: "Olivia Brown", value: 5000, stage: "Contacted", date: "2026-03-02" },
+  { id: "7", brand: "Apple", creatorName: "Noah Davis", value: 50000, stage: "Lead", date: "2026-03-04" },
+  { id: "8", brand: "Coca-Cola", creatorName: "Mia Chen", value: 18000, stage: "Closed Deal", date: "2026-01-20" },
 ];
 
 export const contentMetrics: ContentMetric[] = [

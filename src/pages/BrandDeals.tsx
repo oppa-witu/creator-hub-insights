@@ -15,26 +15,28 @@ import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActi
 import { AddRecordDialog } from "@/components/AddRecordDialog";
 import type { BrandDeal } from "@/data/mockData";
 
-const stages = ["Prospecting", "Pitched", "Negotiating", "Closed"] as const;
+const stages = ["Lead", "Contacted", "Negotiation", "Closed Deal", "Completed"] as const;
 
 const stageStyle: Record<string, string> = {
-  Prospecting: "border-muted-foreground/30",
-  Pitched: "border-primary/30",
-  Negotiating: "border-warning/30",
-  Closed: "border-success/30",
+  Lead: "border-muted-foreground/30",
+  Contacted: "border-primary/30",
+  Negotiation: "border-warning/30",
+  "Closed Deal": "border-success/30",
+  Completed: "border-chart-2/30",
 };
 const stageBadge: Record<string, string> = {
-  Prospecting: "bg-muted text-muted-foreground",
-  Pitched: "bg-accent text-accent-foreground",
-  Negotiating: "bg-warning/10 text-warning",
-  Closed: "bg-success/10 text-success",
+  Lead: "bg-muted text-muted-foreground",
+  Contacted: "bg-accent text-accent-foreground",
+  Negotiation: "bg-warning/10 text-warning",
+  "Closed Deal": "bg-success/10 text-success",
+  Completed: "bg-primary/10 text-primary",
 };
 
 const dealFields: FieldConfig[] = [
   { key: "brand", label: "Brand", type: "text" },
   { key: "creatorName", label: "Creator", type: "text" },
   { key: "value", label: "Value ($)", type: "number" },
-  { key: "stage", label: "Stage", type: "select", options: ["Prospecting", "Pitched", "Negotiating", "Closed"] },
+  { key: "stage", label: "Stage", type: "select", options: ["Lead", "Contacted", "Negotiation", "Closed Deal", "Completed"] },
   { key: "date", label: "Date", type: "text" },
 ];
 
@@ -70,8 +72,8 @@ export default function BrandDeals() {
     rows.slice(1).forEach((row, idx) => {
       const [brand, creatorName, value, stage, date] = row;
       if (!brand || !creatorName) { errors.push(`Row ${idx + 2}: Missing brand or creator`); return; }
-      const validStages = ["Prospecting", "Pitched", "Negotiating", "Closed"];
-      const parsedStage = validStages.includes(stage) ? (stage as BrandDeal["stage"]) : "Prospecting";
+      const validStages = ["Lead", "Contacted", "Negotiation", "Closed Deal", "Completed"];
+      const parsedStage = validStages.includes(stage) ? (stage as BrandDeal["stage"]) : "Lead";
       items.push({ id: `imported-${Date.now()}-${idx}`, brand, creatorName, value: parseFloat(value) || 0, stage: parsedStage, date: date || new Date().toISOString().split("T")[0] });
     });
     if (items.length > 0) addBrandDeals(items);
@@ -132,7 +134,7 @@ export default function BrandDeals() {
           onCreate={async (data) => {
             await addBrandDeal(data as Omit<BrandDeal, "id">);
           }}
-          defaultValues={{ date: new Date().toISOString().split("T")[0], stage: "Prospecting" }}
+          defaultValues={{ date: new Date().toISOString().split("T")[0], stage: "Lead" }}
         />
         <CSVImportDialog title="Import Brand Deals" expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]} exampleRow={["Nike", "Alex Rivera", "25000", "Closed", "2026-02-15"]} templateName="brand-deals" onImport={handleImport} />
         <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>

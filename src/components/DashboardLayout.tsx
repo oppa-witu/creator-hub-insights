@@ -14,6 +14,7 @@ import {
   Sun,
   LogOut,
   Settings,
+  ShieldCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -29,15 +30,16 @@ import { supabase } from "@/integrations/supabase/client";
 
 const baseNavItems = [
   { to: "/", icon: LayoutDashboard, label: "Overview" },
-  { to: "/creators", icon: Users, label: "Creators" },
+  { to: "/tasks", icon: ListChecks, label: "Task List" },
+  { to: "/creators", icon: Users, label: "Editor Team" },
   { to: "/revenue", icon: DollarSign, label: "Revenue" },
   { to: "/deals", icon: Handshake, label: "Brand Deals" },
   { to: "/content", icon: BarChart3, label: "Content" },
-  { to: "/tasks", icon: ListChecks, label: "Task List" },
 ];
 
 const adminNavItems = [
   { to: "/brand-pipeline", icon: Target, label: "Brand Pipeline" },
+  { to: "/admin", icon: ShieldCheck, label: "Admin Panel" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
