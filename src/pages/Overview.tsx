@@ -50,6 +50,9 @@ export default function Overview() {
         <KPICard icon={Handshake} title="Active Deals" value={activeDeals.toString()} change="3 closing soon" changeType="neutral" />
       </div>
 
+      {/* KPI Analytics Dashboard */}
+      <KPIDashboardCharts creators={creators} brandDeals={brandDeals} contentMetrics={contentMetrics} />
+
       {/* Task Summary Board */}
       <TaskSummaryBoard tasks={mockTasks} />
 
