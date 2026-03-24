@@ -15,19 +15,21 @@ import { EditDeleteActions, type FieldConfig } from "@/components/EditDeleteActi
 import { AddRecordDialog } from "@/components/AddRecordDialog";
 import type { BrandDeal } from "@/data/mockData";
 
-const stages = ["Prospecting", "Pitched", "Negotiating", "Closed"] as const;
+const stages = ["Lead", "Contacted", "Negotiation", "Closed Deal", "Completed"] as const;
 
 const stageStyle: Record<string, string> = {
-  Prospecting: "border-muted-foreground/30",
-  Pitched: "border-primary/30",
-  Negotiating: "border-warning/30",
-  Closed: "border-success/30",
+  Lead: "border-muted-foreground/30",
+  Contacted: "border-primary/30",
+  Negotiation: "border-warning/30",
+  "Closed Deal": "border-success/30",
+  Completed: "border-chart-2/30",
 };
 const stageBadge: Record<string, string> = {
-  Prospecting: "bg-muted text-muted-foreground",
-  Pitched: "bg-accent text-accent-foreground",
-  Negotiating: "bg-warning/10 text-warning",
-  Closed: "bg-success/10 text-success",
+  Lead: "bg-muted text-muted-foreground",
+  Contacted: "bg-accent text-accent-foreground",
+  Negotiation: "bg-warning/10 text-warning",
+  "Closed Deal": "bg-success/10 text-success",
+  Completed: "bg-primary/10 text-primary",
 };
 
 const dealFields: FieldConfig[] = [
