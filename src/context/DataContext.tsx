@@ -192,7 +192,7 @@ export function useData() {
 }
 
 function mapCreator(row: any): Creator {
-  return { id: row.id, name: row.name, platform: row.platform, followers: Number(row.followers), tier: row.tier, contractStatus: row.contract_status, monthlyRevenue: Number(row.monthly_revenue), avatar: row.avatar };
+  return { id: row.id, name: row.name, platform: row.platform, followers: Number(row.followers), tier: row.tier, contractStatus: row.contract_status, monthlyRevenue: Number(row.monthly_revenue), avatar: row.avatar, team: row.team || "YouTube Long" };
 }
 function mapRevenue(row: any): RevenueEntry {
   return { id: row.id, creatorId: row.creator_id, creatorName: row.creator_name, month: row.month, brandDeal: Number(row.brand_deal), platformAds: Number(row.platform_ads), other: Number(row.other), total: Number(row.total) };
