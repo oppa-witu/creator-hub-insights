@@ -141,7 +141,8 @@ export default function CreatorManagement() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Creator</TableHead>
+              <TableHead>Editor</TableHead>
+              <TableHead>Team</TableHead>
               <TableHead>Platform</TableHead>
               <TableHead className="text-right">Followers</TableHead>
               <TableHead>Tier</TableHead>
@@ -152,7 +153,7 @@ export default function CreatorManagement() {
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
-              <TableRow><TableCell colSpan={7} className="text-center text-muted-foreground py-8">No creators found</TableCell></TableRow>
+              <TableRow><TableCell colSpan={8} className="text-center text-muted-foreground py-8">No editors found</TableCell></TableRow>
             ) : (
               filtered.map((c) => (
                 <TableRow key={c.id}>
