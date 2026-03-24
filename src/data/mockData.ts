@@ -7,6 +7,7 @@ export interface Creator {
   contractStatus: "Active" | "Expired" | "Pending";
   monthlyRevenue: number;
   avatar: string;
+  team: string;
 }
 
 export interface RevenueEntry {
