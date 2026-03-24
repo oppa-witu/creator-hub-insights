@@ -26,8 +26,11 @@ export interface BrandDeal {
   brand: string;
   creatorName: string;
   value: number;
-  stage: "Prospecting" | "Pitched" | "Negotiating" | "Closed";
+  stage: "Lead" | "Contacted" | "Negotiation" | "Closed Deal" | "Completed";
   date: string;
+  assignedTo?: string | null;
+  notes?: string;
+  deadline?: string | null;
 }
 
 export interface ContentMetric {
