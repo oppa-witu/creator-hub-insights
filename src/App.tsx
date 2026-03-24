@@ -47,6 +47,7 @@ const App = () => (
                         <Route path="/tasks" element={<TaskList />} />
                         <Route path="/brand-pipeline" element={<BrandPipeline />} />
                         <Route path="/profile" element={<ProfileSettings />} />
+                        <Route path="/admin" element={<AdminPanel />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
                     </DashboardLayout>
