@@ -88,7 +88,7 @@ export default function CreatorManagement() {
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <CardTitle className="text-base">All Creators</CardTitle>
+          <CardTitle className="text-base">Editor Team</CardTitle>
           <div className="flex gap-2">
             <AddRecordDialog
               fields={creatorFields}
