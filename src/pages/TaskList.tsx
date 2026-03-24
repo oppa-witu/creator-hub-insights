@@ -17,10 +17,9 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useDroppable } from "@dnd-kit/core";
-import { Plus, GripVertical, Trash2 } from "lucide-react";
+import { Plus, GripVertical, Trash2, MoreHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -32,7 +31,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
-// Types
 interface Task {
   id: string;
   title: string;
@@ -50,19 +48,26 @@ interface Profile {
 }
 
 const COLUMNS = [
-  { key: "backlog", label: "Backlog", bg: "bg-muted/60" },
-  { key: "doing", label: "Doing", bg: "bg-blue-50 dark:bg-blue-950/30" },
-  { key: "finish", label: "Finish", bg: "bg-green-50 dark:bg-green-950/30" },
-  { key: "feedback", label: "Feedback", bg: "bg-orange-50 dark:bg-orange-950/30" },
+  { key: "backlog", label: "Backlog" },
+  { key: "doing", label: "Doing" },
+  { key: "finish", label: "Finish" },
+  { key: "feedback", label: "Feedback" },
 ] as const;
 
 const COLOR_TAGS = [
-  { key: "urgent", label: "Urgent", color: "bg-destructive" },
-  { key: "normal", label: "Normal", color: "bg-warning" },
-  { key: "low", label: "Low", color: "bg-success" },
+  { key: "urgent", label: "Urgent", color: "bg-red-500" },
+  { key: "normal", label: "Normal", color: "bg-amber-400" },
+  { key: "low", label: "Low", color: "bg-emerald-500" },
   { key: "review", label: "Review", color: "bg-blue-500" },
-  { key: "design", label: "Design", color: "bg-purple-500" },
+  { key: "design", label: "Design", color: "bg-violet-500" },
 ];
+
+const COLUMN_COLORS: Record<string, { header: string; bg: string }> = {
+  backlog: { header: "bg-[hsl(var(--muted))]", bg: "bg-[hsl(var(--muted)/0.4)]" },
+  doing: { header: "bg-blue-100 dark:bg-blue-900/40", bg: "bg-blue-50/60 dark:bg-blue-950/20" },
+  finish: { header: "bg-emerald-100 dark:bg-emerald-900/40", bg: "bg-emerald-50/60 dark:bg-emerald-950/20" },
+  feedback: { header: "bg-amber-100 dark:bg-amber-900/40", bg: "bg-amber-50/60 dark:bg-amber-950/20" },
+};
 
 function getInitials(name: string | null) {
   if (!name) return "?";
@@ -73,11 +78,10 @@ function getTagInfo(tag: string) {
   return COLOR_TAGS.find((t) => t.key === tag) || COLOR_TAGS[1];
 }
 
-// --- Sortable Task Card ---
+// --- Sortable Task Card (Trello style) ---
 function SortableTaskCard({
   task,
   profiles,
-  isSuperAdmin,
   onDelete,
 }: {
   task: Task;
@@ -86,69 +90,89 @@ function SortableTaskCard({
   onDelete: (id: string) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: task.id });
-  const style = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition: transition || "transform 200ms cubic-bezier(0.2,0,0,1)",
+    opacity: isDragging ? 0 : 1,
+  };
   const tagInfo = getTagInfo(task.color_tag);
   const assignee = profiles.find((p) => p.user_id === task.assigned_to);
 
   return (
-    <div ref={setNodeRef} style={style} className="rounded-lg border bg-card p-3 shadow-sm space-y-2 group">
-      <div className="flex items-start gap-2">
-        <button {...attributes} {...listeners} className="mt-0.5 cursor-grab touch-none text-muted-foreground/50 hover:text-muted-foreground">
-          <GripVertical className="h-4 w-4" />
-        </button>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${tagInfo.color}`} title={tagInfo.label} />
-            <p className="text-sm font-medium text-card-foreground truncate">{task.title}</p>
+    <div
+      ref={setNodeRef}
+      style={style}
+      className="group rounded-lg bg-card border border-border/60 shadow-sm hover:shadow-md hover:border-border transition-all duration-200 cursor-pointer"
+    >
+      {/* Color tag strip */}
+      <div className={`h-1 rounded-t-lg ${tagInfo.color}`} />
+      <div className="p-3 space-y-2">
+        <div className="flex items-start gap-2">
+          <button
+            {...attributes}
+            {...listeners}
+            className="mt-0.5 cursor-grab active:cursor-grabbing touch-none text-muted-foreground/30 hover:text-muted-foreground/70 transition-colors"
+          >
+            <GripVertical className="h-4 w-4" />
+          </button>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-medium text-card-foreground leading-snug">{task.title}</p>
+            {task.description && (
+              <p className="text-xs text-muted-foreground mt-1 line-clamp-2 leading-relaxed">{task.description}</p>
+            )}
           </div>
-          {task.description && (
-            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{task.description}</p>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 shrink-0 opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive transition-opacity"
+            onClick={() => onDelete(task.id)}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+        <div className="flex items-center justify-between pl-6">
+          <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full text-white ${tagInfo.color}`}>
+            {tagInfo.label}
+          </span>
+          {assignee && (
+            <span
+              className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold ring-2 ring-card"
+              title={assignee.display_name || "Unknown"}
+            >
+              {getInitials(assignee.display_name)}
+            </span>
           )}
         </div>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 opacity-0 group-hover:opacity-100 shrink-0 text-destructive/70 hover:text-destructive"
-          onClick={() => onDelete(task.id)}
-        >
-          <Trash2 className="h-3 w-3" />
-        </Button>
       </div>
-      {assignee && (
-        <div className="flex items-center gap-1.5 pl-6">
-          <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary/10 text-primary text-[9px] font-medium">
-            {getInitials(assignee.display_name)}
-          </span>
-          <span className="text-xs text-muted-foreground truncate">{assignee.display_name || "Unknown"}</span>
-        </div>
-      )}
     </div>
   );
 }
 
-// --- Task Card (for drag overlay) ---
+// --- Task Card Overlay (drag ghost) ---
 function TaskCardOverlay({ task, profiles }: { task: Task; profiles: Profile[] }) {
   const tagInfo = getTagInfo(task.color_tag);
   const assignee = profiles.find((p) => p.user_id === task.assigned_to);
   return (
-    <div className="rounded-lg border bg-card p-3 shadow-lg space-y-2 w-64 rotate-2">
-      <div className="flex items-center gap-1.5">
-        <span className={`h-2.5 w-2.5 rounded-full shrink-0 ${tagInfo.color}`} />
-        <p className="text-sm font-medium text-card-foreground truncate">{task.title}</p>
-      </div>
-      {assignee && (
-        <div className="flex items-center gap-1.5">
-          <span className="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary/10 text-primary text-[9px] font-medium">
-            {getInitials(assignee.display_name)}
+    <div className="rounded-lg bg-card border border-primary/30 shadow-xl w-64 rotate-[3deg] scale-105">
+      <div className={`h-1 rounded-t-lg ${tagInfo.color}`} />
+      <div className="p-3 space-y-2">
+        <p className="text-sm font-medium text-card-foreground">{task.title}</p>
+        <div className="flex items-center justify-between">
+          <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full text-white ${tagInfo.color}`}>
+            {tagInfo.label}
           </span>
-          <span className="text-xs text-muted-foreground">{assignee.display_name}</span>
+          {assignee && (
+            <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary text-primary-foreground text-[10px] font-semibold">
+              {getInitials(assignee.display_name)}
+            </span>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
-// --- Droppable Column ---
+// --- Droppable Column (Trello style) ---
 function DroppableColumn({
   column,
   tasks,
@@ -171,6 +195,7 @@ function DroppableColumn({
   const [newTitle, setNewTitle] = useState("");
   const [newTag, setNewTag] = useState("normal");
   const [newAssignee, setNewAssignee] = useState<string>("");
+  const colors = COLUMN_COLORS[column.key];
 
   const handleAdd = () => {
     if (!newTitle.trim()) return;
@@ -182,75 +207,105 @@ function DroppableColumn({
   };
 
   return (
-    <div className={`rounded-xl p-3 ${column.bg} transition-colors ${isOver ? "ring-2 ring-primary/30" : ""}`}>
-      <div className="flex items-center justify-between mb-3">
+    <div
+      className={`flex flex-col rounded-xl ${colors.bg} min-w-[272px] w-[272px] shrink-0 max-h-[calc(100vh-10rem)] transition-all duration-200 ${
+        isOver ? "ring-2 ring-primary/40 shadow-lg" : ""
+      }`}
+    >
+      {/* Column header */}
+      <div className={`flex items-center justify-between px-3 py-2.5 rounded-t-xl ${colors.header}`}>
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-card-foreground">{column.label}</h3>
-          <Badge variant="secondary" className="text-xs">{tasks.length}</Badge>
+          <h3 className="text-sm font-bold text-card-foreground tracking-wide">{column.label}</h3>
+          <span className="text-xs font-medium text-muted-foreground bg-card/60 rounded-full px-2 py-0.5">
+            {tasks.length}
+          </span>
         </div>
-        <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setShowForm(!showForm)}>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-7 w-7 text-muted-foreground hover:text-foreground hover:bg-card/60 rounded-lg"
+          onClick={() => setShowForm(!showForm)}
+        >
           <Plus className="h-4 w-4" />
         </Button>
       </div>
 
-      {showForm && (
-        <div className="mb-3 space-y-2 rounded-lg border bg-card p-2.5">
-          <Input
-            placeholder="Task title..."
-            value={newTitle}
-            onChange={(e) => setNewTitle(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleAdd()}
-            className="h-8 text-sm"
-            autoFocus
-          />
-          <div className="flex gap-2">
-            <Select value={newTag} onValueChange={setNewTag}>
-              <SelectTrigger className="h-8 text-xs flex-1">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {COLOR_TAGS.map((t) => (
-                  <SelectItem key={t.key} value={t.key}>
-                    <span className="flex items-center gap-1.5">
-                      <span className={`h-2 w-2 rounded-full ${t.color}`} />
-                      {t.label}
-                    </span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            {isSuperAdmin && (
-              <Select value={newAssignee} onValueChange={setNewAssignee}>
-                <SelectTrigger className="h-8 text-xs flex-1">
-                  <SelectValue placeholder="Assign..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {profiles.map((p) => (
-                    <SelectItem key={p.user_id} value={p.user_id}>
-                      {p.display_name || "Unknown"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </div>
-          <div className="flex gap-1.5">
-            <Button size="sm" className="h-7 text-xs flex-1" onClick={handleAdd}>Add</Button>
-            <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setShowForm(false)}>Cancel</Button>
-          </div>
-        </div>
-      )}
-
+      {/* Cards area */}
       <SortableContext items={tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className="space-y-2 min-h-[60px]">
+        <div ref={setNodeRef} className="flex-1 overflow-y-auto px-2 py-2 space-y-2 min-h-[80px]">
+          {showForm && (
+            <div className="rounded-lg border border-primary/30 bg-card p-3 space-y-2 shadow-sm animate-fade-in">
+              <Input
+                placeholder="Enter a title for this card..."
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleAdd()}
+                className="h-8 text-sm border-none shadow-none focus-visible:ring-0 px-1 bg-transparent"
+                autoFocus
+              />
+              <div className="flex gap-1.5 flex-wrap">
+                {COLOR_TAGS.map((t) => (
+                  <button
+                    key={t.key}
+                    onClick={() => setNewTag(t.key)}
+                    className={`h-6 px-2 rounded text-[10px] font-medium text-white transition-all ${t.color} ${
+                      newTag === t.key ? "ring-2 ring-offset-1 ring-foreground/30 scale-105" : "opacity-60 hover:opacity-90"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+              {isSuperAdmin && (
+                <Select value={newAssignee} onValueChange={setNewAssignee}>
+                  <SelectTrigger className="h-8 text-xs">
+                    <SelectValue placeholder="Assign to..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {profiles.map((p) => (
+                      <SelectItem key={p.user_id} value={p.user_id}>
+                        {p.display_name || "Unknown"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+              <div className="flex items-center gap-2">
+                <Button size="sm" className="h-8 text-xs px-4 rounded-lg" onClick={handleAdd}>
+                  Add card
+                </Button>
+                <Button size="sm" variant="ghost" className="h-8 text-xs" onClick={() => setShowForm(false)}>
+                  ✕
+                </Button>
+              </div>
+            </div>
+          )}
+
           {tasks.map((task) => (
             <SortableTaskCard key={task.id} task={task} profiles={profiles} isSuperAdmin={isSuperAdmin} onDelete={onDelete} />
           ))}
+
           {tasks.length === 0 && !showForm && (
-            <p className="text-xs text-muted-foreground italic text-center py-6">No tasks</p>
+            <button
+              onClick={() => setShowForm(true)}
+              className="w-full text-xs text-muted-foreground/60 hover:text-muted-foreground hover:bg-card/50 rounded-lg py-8 transition-colors"
+            >
+              + Add a card
+            </button>
           )}
         </div>
       </SortableContext>
+
+      {/* Bottom add button */}
+      {!showForm && tasks.length > 0 && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-1.5 px-3 py-2 text-sm text-muted-foreground hover:text-foreground hover:bg-card/50 rounded-b-xl transition-colors"
+        >
+          <Plus className="h-4 w-4" />
+          <span>Add a card</span>
+        </button>
+      )}
     </div>
   );
 }
@@ -269,7 +324,6 @@ export default function TaskList() {
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 5 } })
   );
 
-  // Fetch role, tasks, profiles
   useEffect(() => {
     if (!user) return;
     async function load() {
@@ -307,8 +361,7 @@ export default function TaskList() {
   }, []);
 
   const handleDragStart = (event: DragStartEvent) => {
-    const task = tasks.find((t) => t.id === event.active.id);
-    setActiveTask(task || null);
+    setActiveTask(tasks.find((t) => t.id === event.active.id) || null);
   };
 
   const handleDragEnd = useCallback(async (event: DragEndEvent) => {
@@ -317,13 +370,11 @@ export default function TaskList() {
     if (!over) return;
 
     const taskId = active.id as string;
-    // Determine target column
     let targetColumn: string | null = null;
     const colKeys = COLUMNS.map((c) => c.key);
     if (colKeys.includes(over.id as any)) {
       targetColumn = over.id as string;
     } else {
-      // Dropped on another task – find that task's column
       const overTask = tasks.find((t) => t.id === over.id);
       if (overTask) targetColumn = overTask.status;
     }
@@ -332,7 +383,6 @@ export default function TaskList() {
     const task = tasks.find((t) => t.id === taskId);
     if (!task || task.status === targetColumn) return;
 
-    // Optimistic update
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: targetColumn! } : t)));
     const { error } = await supabase.from("tasks").update({ status: targetColumn }).eq("id", taskId);
     if (error) {
@@ -341,7 +391,6 @@ export default function TaskList() {
     }
   }, [tasks]);
 
-  // Group tasks: superadmin sees grouped by user, regular user sees own
   const groupedByUser = useMemo(() => {
     if (!isSuperAdmin) return null;
     const map: Record<string, Task[]> = {};
@@ -359,38 +408,53 @@ export default function TaskList() {
   }, [tasks, user, isSuperAdmin]);
 
   if (loading) {
-    return <div className="flex items-center justify-center py-20 text-muted-foreground">Loading tasks...</div>;
+    return (
+      <div className="flex items-center justify-center py-20 text-muted-foreground">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-8 w-8 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+          <span className="text-sm">Loading board...</span>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 h-full">
+      {/* Board header */}
+      <div className="flex items-center justify-between">
+        <h1 className="text-lg font-bold text-foreground">Task Board</h1>
+      </div>
+
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         {isSuperAdmin && groupedByUser ? (
-          // SuperAdmin grouped view
           Object.entries(groupedByUser).length === 0 ? (
-            <KanbanBoard tasks={[]} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
+            <BoardRow tasks={[]} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
           ) : (
-            Object.entries(groupedByUser).map(([userId, userTasks]) => {
-              const profile = profiles.find((p) => p.user_id === userId);
-              return (
-                <div key={userId} className="space-y-3">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center h-7 w-7 rounded-full bg-primary/10 text-primary text-xs font-medium">
-                      {getInitials(profile?.display_name || null)}
-                    </span>
-                    <h2 className="text-sm font-semibold text-foreground">{profile?.display_name || "Unknown User"}</h2>
-                    <Badge variant="secondary" className="text-xs">{userTasks.length} tasks</Badge>
+            <div className="space-y-8">
+              {Object.entries(groupedByUser).map(([uid, userTasks]) => {
+                const profile = profiles.find((p) => p.user_id === uid);
+                return (
+                  <div key={uid} className="space-y-3">
+                    <div className="flex items-center gap-2.5">
+                      <span className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-primary text-primary-foreground text-xs font-semibold">
+                        {getInitials(profile?.display_name || null)}
+                      </span>
+                      <div>
+                        <h2 className="text-sm font-semibold text-foreground">{profile?.display_name || "Unknown"}</h2>
+                        <p className="text-xs text-muted-foreground">{userTasks.length} tasks</p>
+                      </div>
+                    </div>
+                    <BoardRow tasks={userTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
                   </div>
-                  <KanbanBoard tasks={userTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )
         ) : (
-          <KanbanBoard tasks={myTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
+          <BoardRow tasks={myTasks} profiles={profiles} isSuperAdmin={isSuperAdmin} userId={user!.id} onAdd={handleAdd} onDelete={handleDelete} />
         )}
 
-        <DragOverlay>
+        <DragOverlay dropAnimation={{ duration: 200, easing: "cubic-bezier(0.2,0,0,1)" }}>
           {activeTask && <TaskCardOverlay task={activeTask} profiles={profiles} />}
         </DragOverlay>
       </DndContext>
@@ -398,7 +462,7 @@ export default function TaskList() {
   );
 }
 
-function KanbanBoard({
+function BoardRow({
   tasks,
   profiles,
   isSuperAdmin,
@@ -414,7 +478,7 @@ function KanbanBoard({
   onDelete: (id: string) => void;
 }) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="flex gap-3 overflow-x-auto pb-4 -mx-2 px-2 snap-x">
       {COLUMNS.map((col) => (
         <DroppableColumn
           key={col.key}
