@@ -30,6 +30,7 @@ const navItems = [
   { to: "/revenue", icon: DollarSign, label: "Revenue" },
   { to: "/deals", icon: Handshake, label: "Brand Deals" },
   { to: "/content", icon: BarChart3, label: "Content" },
+  { to: "/tasks", icon: ListChecks, label: "Task List" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

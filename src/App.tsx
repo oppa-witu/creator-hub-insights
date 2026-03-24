@@ -42,6 +42,7 @@ const App = () => (
                         <Route path="/revenue" element={<RevenueTracker />} />
                         <Route path="/deals" element={<BrandDeals />} />
                         <Route path="/content" element={<ContentPerformance />} />
+                        <Route path="/tasks" element={<TaskList />} />
                         <Route path="/profile" element={<ProfileSettings />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
