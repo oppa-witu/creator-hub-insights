@@ -2,6 +2,7 @@ import { Users, DollarSign, Eye, Handshake } from "lucide-react";
 import KPICard from "@/components/KPICard";
 import TaskSummaryBoard, { TaskItem } from "@/components/TaskSummaryBoard";
 import ThaiHolidayCalendar, { WorkScheduleEntry } from "@/components/ThaiHolidayCalendar";
+import KPIDashboardCharts from "@/components/KPIDashboardCharts";
 import { useData } from "@/context/DataContext";
 
 // Mock tasks – will be replaced with Supabase "tasks" table later
