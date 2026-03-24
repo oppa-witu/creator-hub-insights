@@ -26,11 +26,14 @@ const statusColor: Record<string, string> = {
   Pending: "bg-warning/10 text-warning",
 };
 
+const TEAMS = ["YouTube Long", "YouTube Short", "TikTok", "Facebook", "Shopee Reel"];
+
 const creatorFields: FieldConfig[] = [
   { key: "name", label: "Name", type: "text" },
   { key: "platform", label: "Platform", type: "select", options: ["YouTube", "TikTok", "Instagram"] },
   { key: "followers", label: "Followers", type: "number" },
   { key: "tier", label: "Tier", type: "select", options: ["Nano", "Micro", "Macro", "Mega"] },
+  { key: "team", label: "Team", type: "select", options: TEAMS },
   { key: "contractStatus", label: "Contract Status", type: "select", options: ["Active", "Expired", "Pending"] },
   { key: "monthlyRevenue", label: "Monthly Revenue", type: "number" },
 ];
