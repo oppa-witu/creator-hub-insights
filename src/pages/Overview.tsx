@@ -37,7 +37,7 @@ export default function Overview() {
   const totalCreators = creators.length;
   const totalRevenue = creators.reduce((s, c) => s + c.monthlyRevenue, 0);
   const totalViews = contentMetrics.reduce((s, c) => s + c.views, 0);
-  const activeDeals = brandDeals.filter((d) => d.stage !== "Closed").length;
+  const activeDeals = brandDeals.filter((d) => d.stage !== "Closed Deal" && d.stage !== "Completed").length;
 
   return (
     <div className="space-y-6">

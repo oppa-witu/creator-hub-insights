@@ -134,7 +134,7 @@ export default function BrandDeals() {
           onCreate={async (data) => {
             await addBrandDeal(data as Omit<BrandDeal, "id">);
           }}
-          defaultValues={{ date: new Date().toISOString().split("T")[0], stage: "Prospecting" }}
+          defaultValues={{ date: new Date().toISOString().split("T")[0], stage: "Lead" }}
         />
         <CSVImportDialog title="Import Brand Deals" expectedHeaders={["Brand", "Creator", "Value", "Stage", "Date"]} exampleRow={["Nike", "Alex Rivera", "25000", "Closed", "2026-02-15"]} templateName="brand-deals" onImport={handleImport} />
         <Button variant="outline" size="sm" onClick={handleExport}><Download className="h-4 w-4 mr-2" />Export CSV</Button>

@@ -95,7 +95,7 @@ export default function CreatorManagement() {
               entityName="Creator"
               onCreate={async (data) => {
                 const avatar = String(data.name).split(" ").map((n: string) => n[0]).join("").slice(0, 2).toUpperCase();
-                await addCreator({ ...data, avatar } as Omit<Creator, "id">);
+                await addCreator({ ...data, avatar, team: data.team || "YouTube Long" } as Omit<Creator, "id">);
               }}
             />
             <CSVImportDialog title="Import Creators" expectedHeaders={["Name", "Platform", "Followers", "Tier", "Contract Status", "Monthly Revenue"]} exampleRow={["Alex Rivera", "YouTube", "1250000", "Macro", "Active", "18500"]} templateName="creators" onImport={handleImport} />
