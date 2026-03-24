@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Search, Shield, ShieldCheck, UserX, Users, Activity } from "lucide-react";
+import { Search, Shield, ShieldCheck, Users, Activity, ListChecks, Handshake, Bug } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
@@ -43,23 +43,27 @@ export default function AdminPanel() {
   const [search, setSearch] = useState("");
   const [auditSearch, setAuditSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [showDebug, setShowDebug] = useState(false);
+  const [stats, setStats] = useState({ tasks: 0, deals: 0 });
 
   useEffect(() => {
     if (!user) return;
     async function load() {
       setLoading(true);
-      const [roleRes, profilesRes, auditRes] = await Promise.all([
+      const [roleRes, profilesRes, auditRes, taskCount, dealCount] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", user!.id).eq("role", "superadmin"),
         supabase.rpc("get_all_profiles"),
         supabase.from("audit_log").select("*").order("created_at", { ascending: false }).limit(200),
+        supabase.from("tasks").select("id", { count: "exact", head: true }),
+        supabase.from("brand_deals").select("id", { count: "exact", head: true }),
       ]);
 
       const isAdmin = (roleRes.data?.length ?? 0) > 0;
       setIsSuperAdmin(isAdmin);
+      setStats({ tasks: taskCount.count ?? 0, deals: dealCount.count ?? 0 });
 
       if (isAdmin && profilesRes.data) {
         const profiles = profilesRes.data as UserProfile[];
-        // Get roles for all users
         const rolesRes = await supabase.from("user_roles").select("user_id, role");
         const roleMap: Record<string, string> = {};
         rolesRes.data?.forEach((r: any) => { roleMap[r.user_id] = r.role; });
@@ -75,16 +79,15 @@ export default function AdminPanel() {
   }, [user]);
 
   const handleRoleChange = async (userId: string, newRole: string) => {
-    if (newRole === "superadmin") {
+    if (newRole === "superadmin" || newRole === "admin") {
       const { error } = await supabase.from("user_roles").upsert(
-        { user_id: userId, role: "superadmin" as any },
+        { user_id: userId, role: newRole as any },
         { onConflict: "user_id,role" }
       );
       if (error) { toast.error("Failed to assign role"); return; }
     } else {
-      // Remove superadmin role
-      const { error } = await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", "superadmin");
-      if (error) { toast.error("Failed to update role"); return; }
+      // Remove all roles (becomes regular user)
+      await supabase.from("user_roles").delete().eq("user_id", userId);
     }
     setUsers(prev => prev.map(u => u.user_id === userId ? { ...u, role: newRole } : u));
     toast.success("Role updated");
@@ -114,10 +117,31 @@ export default function AdminPanel() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <Shield className="h-6 w-6 text-primary" />
-        <h1 className="text-xl font-bold text-foreground">Admin Panel</h1>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <Shield className="h-6 w-6 text-primary" />
+          <h1 className="text-xl font-bold text-foreground">Admin Panel</h1>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => setShowDebug(!showDebug)}>
+          <Bug className="h-4 w-4 mr-2" />
+          Debug
+        </Button>
       </div>
+
+      {/* Debug Panel */}
+      {showDebug && (
+        <Card className="border-dashed border-warning">
+          <CardContent className="p-4 space-y-1 text-xs font-mono">
+            <p>Current User: {user?.email}</p>
+            <p>User ID: {user?.id}</p>
+            <p>Role: superadmin</p>
+            <p>Total Users: {users.length}</p>
+            <p>Total Tasks: {stats.tasks}</p>
+            <p>Total Deals: {stats.deals}</p>
+            <p>Audit Events: {auditLog.length}</p>
+          </CardContent>
+        </Card>
+      )}
 
       {/* KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -145,12 +169,23 @@ export default function AdminPanel() {
         </Card>
         <Card>
           <CardContent className="p-4 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
-              <Activity className="h-5 w-5 text-success" />
+            <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <ListChecks className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="text-2xl font-bold text-card-foreground">{auditLog.length}</p>
-              <p className="text-xs text-muted-foreground">Audit Events</p>
+              <p className="text-2xl font-bold text-card-foreground">{stats.tasks}</p>
+              <p className="text-xs text-muted-foreground">Total Tasks</p>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4 flex items-center gap-3">
+            <div className="h-10 w-10 rounded-lg bg-success/10 flex items-center justify-center">
+              <Handshake className="h-5 w-5 text-success" />
+            </div>
+            <div>
+              <p className="text-2xl font-bold text-card-foreground">{stats.deals}</p>
+              <p className="text-xs text-muted-foreground">Total Deals</p>
             </div>
           </CardContent>
         </Card>
@@ -183,38 +218,45 @@ export default function AdminPanel() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredUsers.map(u => (
-                    <TableRow key={u.user_id}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="h-8 w-8">
-                            <AvatarFallback className="bg-primary/10 text-primary text-xs">{getInitials(u.display_name)}</AvatarFallback>
-                          </Avatar>
-                          <span className="font-medium text-card-foreground">{u.display_name || "Unknown"}</span>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={u.role === "superadmin" ? "default" : "secondary"}>
-                          {u.role === "superadmin" ? "Super Admin" : "User"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Select
-                          value={u.role || "user"}
-                          onValueChange={v => handleRoleChange(u.user_id, v)}
-                          disabled={u.user_id === user?.id}
-                        >
-                          <SelectTrigger className="w-[140px] h-8 text-xs">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="user">User</SelectItem>
-                            <SelectItem value="superadmin">Super Admin</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
+                  {filteredUsers.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-center text-muted-foreground py-8">No users found</TableCell>
                     </TableRow>
-                  ))}
+                  ) : (
+                    filteredUsers.map(u => (
+                      <TableRow key={u.user_id}>
+                        <TableCell>
+                          <div className="flex items-center gap-3">
+                            <Avatar className="h-8 w-8">
+                              <AvatarFallback className="bg-primary/10 text-primary text-xs">{getInitials(u.display_name)}</AvatarFallback>
+                            </Avatar>
+                            <span className="font-medium text-card-foreground">{u.display_name || "Unknown"}</span>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={u.role === "superadmin" ? "default" : u.role === "admin" ? "secondary" : "outline"}>
+                            {u.role === "superadmin" ? "Super Admin" : u.role === "admin" ? "Admin" : "User"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Select
+                            value={u.role || "user"}
+                            onValueChange={v => handleRoleChange(u.user_id, v)}
+                            disabled={u.user_id === user?.id}
+                          >
+                            <SelectTrigger className="w-[140px] h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="user">User</SelectItem>
+                              <SelectItem value="admin">Admin</SelectItem>
+                              <SelectItem value="superadmin">Super Admin</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
