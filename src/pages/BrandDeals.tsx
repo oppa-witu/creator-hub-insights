@@ -36,7 +36,7 @@ const dealFields: FieldConfig[] = [
   { key: "brand", label: "Brand", type: "text" },
   { key: "creatorName", label: "Creator", type: "text" },
   { key: "value", label: "Value ($)", type: "number" },
-  { key: "stage", label: "Stage", type: "select", options: ["Prospecting", "Pitched", "Negotiating", "Closed"] },
+  { key: "stage", label: "Stage", type: "select", options: ["Lead", "Contacted", "Negotiation", "Closed Deal", "Completed"] },
   { key: "date", label: "Date", type: "text" },
 ];
 
