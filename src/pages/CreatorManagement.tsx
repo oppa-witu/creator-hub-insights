@@ -174,6 +174,15 @@ export default function CreatorManagement() {
                   </TableCell>
                   <TableCell>
                     <InlineEditCell
+                      value={c.team}
+                      type="select"
+                      options={TEAMS}
+                      className="text-sm text-muted-foreground"
+                      onSave={async (v) => await updateCreator(c.id, { team: String(v) })}
+                    />
+                  </TableCell>
+                  <TableCell>
+                    <InlineEditCell
                       value={c.platform}
                       type="select"
                       options={["YouTube", "TikTok", "Instagram"]}
