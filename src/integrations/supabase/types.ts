@@ -44,6 +44,104 @@ export type Database = {
         }
         Relationships: []
       }
+      brand_pipeline: {
+        Row: {
+          brand_name: string
+          brand_type: string
+          budget: number
+          category: string
+          commission_max: number
+          commission_min: number
+          company_name: string
+          contact_name: string
+          contact_phone: string
+          created_at: string
+          created_by: string
+          gmv_3m: number
+          id: string
+          notes: string
+          priority: string
+          stage: string
+          suggest_type: string
+          top_products: string[]
+          updated_at: string
+        }
+        Insert: {
+          brand_name: string
+          brand_type?: string
+          budget?: number
+          category?: string
+          commission_max?: number
+          commission_min?: number
+          company_name?: string
+          contact_name?: string
+          contact_phone?: string
+          created_at?: string
+          created_by: string
+          gmv_3m?: number
+          id?: string
+          notes?: string
+          priority?: string
+          stage?: string
+          suggest_type?: string
+          top_products?: string[]
+          updated_at?: string
+        }
+        Update: {
+          brand_name?: string
+          brand_type?: string
+          budget?: number
+          category?: string
+          commission_max?: number
+          commission_min?: number
+          company_name?: string
+          contact_name?: string
+          contact_phone?: string
+          created_at?: string
+          created_by?: string
+          gmv_3m?: number
+          id?: string
+          notes?: string
+          priority?: string
+          stage?: string
+          suggest_type?: string
+          top_products?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      brand_pipeline_activities: {
+        Row: {
+          activity: string
+          brand_id: string
+          created_at: string
+          created_by: string
+          id: string
+        }
+        Insert: {
+          activity: string
+          brand_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+        }
+        Update: {
+          activity?: string
+          brand_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "brand_pipeline_activities_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "brand_pipeline"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       content_metrics: {
         Row: {
           created_at: string

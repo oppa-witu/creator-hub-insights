@@ -7,6 +7,7 @@ import {
   Handshake,
   BarChart3,
   ListChecks,
+  Target,
   Menu,
   X,
   Moon,
@@ -23,8 +24,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/context/AuthContext";
+import { useEffect, useState as useStateHook } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
-const navItems = [
+const baseNavItems = [
   { to: "/", icon: LayoutDashboard, label: "Overview" },
   { to: "/creators", icon: Users, label: "Creators" },
   { to: "/revenue", icon: DollarSign, label: "Revenue" },
@@ -33,12 +36,26 @@ const navItems = [
   { to: "/tasks", icon: ListChecks, label: "Task List" },
 ];
 
+const adminNavItems = [
+  { to: "/brand-pipeline", icon: Target, label: "Brand Pipeline" },
+];
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dark, setDark] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useStateHook(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
+
+  useEffect(() => {
+    if (!user) return;
+    supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "superadmin").then(({ data }) => {
+      setIsSuperAdmin((data?.length ?? 0) > 0);
+    });
+  }, [user]);
+
+  const navItems = [...baseNavItems, ...(isSuperAdmin ? adminNavItems : [])];
 
   const toggleDark = () => {
     setDark(!dark);

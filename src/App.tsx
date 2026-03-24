@@ -16,6 +16,7 @@ import Auth from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import ProfileSettings from "@/pages/ProfileSettings";
 import TaskList from "@/pages/TaskList";
+import BrandPipeline from "@/pages/BrandPipeline";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -43,6 +44,7 @@ const App = () => (
                         <Route path="/deals" element={<BrandDeals />} />
                         <Route path="/content" element={<ContentPerformance />} />
                         <Route path="/tasks" element={<TaskList />} />
+                        <Route path="/brand-pipeline" element={<BrandPipeline />} />
                         <Route path="/profile" element={<ProfileSettings />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
