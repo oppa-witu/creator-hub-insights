@@ -14,6 +14,59 @@ export type Database = {
   }
   public: {
     Tables: {
+      attendance: {
+        Row: {
+          created_at: string
+          editor_id: string
+          fri: boolean
+          id: string
+          mon: boolean
+          sat: boolean
+          sun: boolean
+          thu: boolean
+          tue: boolean
+          updated_at: string
+          wed: boolean
+          week_start: string
+        }
+        Insert: {
+          created_at?: string
+          editor_id: string
+          fri?: boolean
+          id?: string
+          mon?: boolean
+          sat?: boolean
+          sun?: boolean
+          thu?: boolean
+          tue?: boolean
+          updated_at?: string
+          wed?: boolean
+          week_start: string
+        }
+        Update: {
+          created_at?: string
+          editor_id?: string
+          fri?: boolean
+          id?: string
+          mon?: boolean
+          sat?: boolean
+          sun?: boolean
+          thu?: boolean
+          tue?: boolean
+          updated_at?: string
+          wed?: boolean
+          week_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attendance_editor_id_fkey"
+            columns: ["editor_id"]
+            isOneToOne: false
+            referencedRelation: "creators"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       audit_log: {
         Row: {
           action: string
@@ -395,7 +448,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "superadmin" | "user"
+      app_role: "superadmin" | "user" | "admin"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -523,7 +576,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["superadmin", "user"],
+      app_role: ["superadmin", "user", "admin"],
     },
   },
 } as const
