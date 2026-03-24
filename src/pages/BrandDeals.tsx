@@ -72,8 +72,8 @@ export default function BrandDeals() {
     rows.slice(1).forEach((row, idx) => {
       const [brand, creatorName, value, stage, date] = row;
       if (!brand || !creatorName) { errors.push(`Row ${idx + 2}: Missing brand or creator`); return; }
-      const validStages = ["Prospecting", "Pitched", "Negotiating", "Closed"];
-      const parsedStage = validStages.includes(stage) ? (stage as BrandDeal["stage"]) : "Prospecting";
+      const validStages = ["Lead", "Contacted", "Negotiation", "Closed Deal", "Completed"];
+      const parsedStage = validStages.includes(stage) ? (stage as BrandDeal["stage"]) : "Lead";
       items.push({ id: `imported-${Date.now()}-${idx}`, brand, creatorName, value: parseFloat(value) || 0, stage: parsedStage, date: date || new Date().toISOString().split("T")[0] });
     });
     if (items.length > 0) addBrandDeals(items);
