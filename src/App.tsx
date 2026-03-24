@@ -15,6 +15,7 @@ import ContentPerformance from "@/pages/ContentPerformance";
 import Auth from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
 import ProfileSettings from "@/pages/ProfileSettings";
+import TaskList from "@/pages/TaskList";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -41,6 +42,7 @@ const App = () => (
                         <Route path="/revenue" element={<RevenueTracker />} />
                         <Route path="/deals" element={<BrandDeals />} />
                         <Route path="/content" element={<ContentPerformance />} />
+                        <Route path="/tasks" element={<TaskList />} />
                         <Route path="/profile" element={<ProfileSettings />} />
                         <Route path="*" element={<NotFound />} />
                       </Routes>
